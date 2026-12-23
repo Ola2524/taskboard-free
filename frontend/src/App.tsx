@@ -5,6 +5,7 @@ export function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [priority, setPriority] = useState("medium");
 
   useEffect(() => {
     listTasks().then(setTasks).catch((e: Error) => setError(e.message));
@@ -14,9 +15,10 @@ export function App() {
     e.preventDefault();
     if (!title.trim()) return;
     try {
-      const task = await createTask(title);
+      const task = await createTask(title, priority);
       setTasks((prev) => [task, ...prev]);
       setTitle("");
+      setPriority("medium");
     } catch (err) {
       setError((err as Error).message);
     }
@@ -36,6 +38,7 @@ export function App() {
       <h1>Taskboard</h1>
       <form onSubmit={onSubmit}>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New task" />
+        <select value={priority} onChange={(e) => setPriority(e.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
         <button type="submit">Add</button>
       </form>
       {error && <p className="error">Could not reach the API: {error}</p>}
@@ -46,6 +49,7 @@ export function App() {
               <input type="checkbox" checked={task.done} onChange={() => toggle(task)} />
               {task.title}
             </label>
+              <span className={`priority priority-${task.priority}`}>{task.priority}</span>
           </li>
         ))}
       </ul>

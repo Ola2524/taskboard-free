@@ -5,3 +5,11 @@ dist/
 !.env.example
 .vercel
 coverage/
+
+# CDK
+infra/cdk.out/
+infra/cdk.context.json
+infra/*.js
+infra/*.d.ts
+!infra/**/*.js
+!infra/**/*.d.ts

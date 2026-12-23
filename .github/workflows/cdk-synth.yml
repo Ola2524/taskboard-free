@@ -1,0 +1,33 @@
+name: CDK Synth
+
+on:
+  push:
+    branches: [main, develop]
+    paths: ['infra/**', '.github/workflows/cdk-synth.yml']
+  pull_request:
+    branches: [main, develop]
+    paths: ['infra/**', '.github/workflows/cdk-synth.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cdk-synth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install CDK dependencies
+        run: npm ci
+        working-directory: infra
+
+      - name: CDK Synth
+        run: npx cdk synth
+        working-directory: infra

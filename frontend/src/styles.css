@@ -7,3 +7,8 @@ ul { list-style: none; padding: 0; }
 li { background: #fff; border-radius: 6px; padding: 10px; margin-bottom: 6px; }
 li.done label { text-decoration: line-through; color: #8a91a0; }
 .error { color: #b42318; }
+
+.priority { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin-left: 8px; text-transform: uppercase; }
+.priority-low { background: #e6f4ea; color: #1e7e34; }
+.priority-medium { background: #fff3cd; color: #856404; }
+.priority-high { background: #f8d7da; color: #721c24; }
