@@ -90,18 +90,23 @@ Pull the image locally with:
 docker pull ghcr.io/ola2524/taskboard-free:latest
 ```
 
-## AWS Deployment (Terraform)
+## AWS Deployment (AWS CDK)
 
-Prerequisites: AWS CLI configured with appropriate IAM permissions, Terraform >= 1.5, and a Neon Postgres `DATABASE_URL`.
+Prerequisites:
+
+- AWS CLI configured with appropriate IAM permissions
+- Node.js >= 20
+- AWS CDK CLI installed: `npm install -g aws-cdk`
+- A Neon Postgres `DATABASE_URL`
 
 ```bash
-cd terraform
-terraform init -backend=false   # for validation only
-terraform fmt -check -recursive
-terraform validate
+cd infra
+npm install
+npx cdk synth      # generates the CloudFormation template
 # For actual deployment:
-terraform init
-terraform apply -var "database_url=postgresql://user:pass@host:5432/db" -var "aws_region=us-east-1"
+npx cdk deploy --context databaseUrl="postgresql://user:password@host/db?sslmode=require"
+# To tear everything down:
+npx cdk destroy
 ```
 
 Outputs:
@@ -109,10 +114,11 @@ Outputs:
 - **ALB DNS name** — use this as `VITE_API_URL` for the frontend.
 - **ECR repository URL**
 - **ECS cluster name**
+- **Database secret ARN**
 
 Notes:
 
-- The backend image is built and pushed to GHCR by the `push-ghcr.yml` workflow; update the `container_image` variable to the specific `sha-<sha>` tag for reproducible deploys.
+- The backend image is built and pushed to GHCR by the `push-ghcr.yml` workflow; update the `containerImage` context to a specific `sha-<sha>` tag for reproducible deploys.
 - `DATABASE_URL` is stored in AWS Secrets Manager and injected into the Fargate task at runtime.
-- The GitHub Actions workflow `terraform-validate.yml` runs `terraform fmt -check` and `terraform validate` on every PR/push touching `terraform/`.
+- The GitHub Actions workflow `terraform-validate.yml` runs `cdk synth` on every PR/push touching `infra/`.
 

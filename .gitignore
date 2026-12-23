@@ -6,10 +6,10 @@ dist/
 .vercel
 coverage/
 
-# Terraform
-terraform/.terraform/
-terraform/*.tfstate
-terraform/*.tfstate.*
-terraform/.terraform.lock.hcl
-terraform/terraform.tfvars
-terraform/*.tfvars
+# CDK
+infra/cdk.out/
+infra/cdk.context.json
+infra/*.js
+infra/*.d.ts
+!infra/**/*.js
+!infra/**/*.d.ts
