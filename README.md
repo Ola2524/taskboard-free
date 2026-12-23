@@ -74,3 +74,18 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Container Image (GHCR)
+
+The backend image is built and pushed to GitHub Container Registry by the `Push Backend Image to GHCR` workflow (`.github/workflows/push-ghcr.yml`).
+
+- **Image:** `ghcr.io/ola2524/taskboard-free`
+- **Triggers:** pushes to `main`/`develop` and pull requests touching `backend/**` (PRs build but do not push), plus manual `workflow_dispatch`.
+- **Tags:** `sha-<short-sha>` (every build), branch name (e.g. `main`, `develop`), and `latest` (default branch only).
+- **Auth:** uses the built-in `GITHUB_TOKEN` with the `packages: write` permission — no extra secrets required.
+
+Pull the image locally with:
+
+```bash
+docker pull ghcr.io/ola2524/taskboard-free:latest
+```
