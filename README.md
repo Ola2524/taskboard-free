@@ -10,7 +10,7 @@ A small task list app: a REST API and a single-page frontend.
 ## Run locally
 
 ```bash
-docker compose up -d              # PostgreSQL on localhost:5434
+# Needs a PostgreSQL database; set its URL in backend/.env
 
 cd backend
 cp .env.example .env
