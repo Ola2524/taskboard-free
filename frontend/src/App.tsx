@@ -1,0 +1,54 @@
+import { type FormEvent, useEffect, useState } from "react";
+import { createTask, listTasks, setDone, type Task } from "./api";
+
+export function App() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [title, setTitle] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    listTasks().then(setTasks).catch((e: Error) => setError(e.message));
+  }, []);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!title.trim()) return;
+    try {
+      const task = await createTask(title);
+      setTasks((prev) => [task, ...prev]);
+      setTitle("");
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  async function toggle(task: Task) {
+    try {
+      const updated = await setDone(task.id, !task.done);
+      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  return (
+    <main>
+      <h1>Taskboard</h1>
+      <form onSubmit={onSubmit}>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New task" />
+        <button type="submit">Add</button>
+      </form>
+      {error && <p className="error">Could not reach the API: {error}</p>}
+      <ul>
+        {tasks.map((task) => (
+          <li key={task.id} className={task.done ? "done" : ""}>
+            <label>
+              <input type="checkbox" checked={task.done} onChange={() => toggle(task)} />
+              {task.title}
+            </label>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
