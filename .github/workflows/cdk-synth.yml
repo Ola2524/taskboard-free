@@ -3,10 +3,10 @@ name: CDK Synth
 on:
   push:
     branches: [main, develop]
-    paths: ['infra/**', '.github/workflows/terraform-validate.yml']
+    paths: ['infra/**', '.github/workflows/cdk-synth.yml']
   pull_request:
     branches: [main, develop]
-    paths: ['infra/**', '.github/workflows/terraform-validate.yml']
+    paths: ['infra/**', '.github/workflows/cdk-synth.yml']
   workflow_dispatch:
 
 permissions:
