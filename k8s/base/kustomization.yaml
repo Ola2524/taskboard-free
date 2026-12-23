@@ -4,5 +4,6 @@ resources:
   - postgres.yaml
   - deployment.yaml
   - service.yaml
-commonLabels:
-  app.kubernetes.io/name: taskboard-backend
+labels:
+  - pairs:
+      app.kubernetes.io/name: taskboard-backend
