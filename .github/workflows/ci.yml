@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Backend Install
+        run: npm ci
+        working-directory: backend
+
+      - name: Backend Prisma Generate
+        run: npm run prisma:generate
+        working-directory: backend
+
+      - name: Backend Type Check
+        run: npm run typecheck
+        working-directory: backend
+
+      - name: Backend Test
+        run: npm test
+        working-directory: backend
+
+      - name: Backend Build
+        run: npm run build
+        working-directory: backend
+
+      - name: Frontend Install
+        run: npm ci
+        working-directory: frontend
+
+      - name: Frontend Type Check
+        run: npm run typecheck
+        working-directory: frontend
+
+      - name: Frontend Build
+        run: npm run build
+        working-directory: frontend
