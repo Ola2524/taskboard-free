@@ -42,13 +42,13 @@ jobs:
         working-directory: backend
 
       - name: Build backend image
-        run: docker build -t taskboard-backend:dev backend/
+        run: docker build -t ghcr.io/ola2524/taskboard-free:dev backend/
 
       - name: Create Kind cluster
         run: kind create cluster --name taskboard --wait 120s
 
       - name: Load image into Kind
-        run: kind load docker-image taskboard-backend:dev --name taskboard
+        run: kind load docker-image ghcr.io/ola2524/taskboard-free:dev --name taskboard
 
       - name: Deploy dev overlay
         run: kubectl apply -k k8s/overlays/dev

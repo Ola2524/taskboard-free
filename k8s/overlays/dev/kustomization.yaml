@@ -4,7 +4,7 @@ namespace: taskboard-backend
 resources:
   - ../../base
 images:
-  - name: taskboard-backend
+  - name: ghcr.io/ola2524/taskboard-free
     newTag: dev
 configMapGenerator:
   - name: taskboard-config

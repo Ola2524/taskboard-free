@@ -5,7 +5,7 @@ resources:
   - ../../base
   - hpa.yaml
 images:
-  - name: taskboard-backend
+  - name: ghcr.io/ola2524/taskboard-free
     newTag: prod
 replicas:
   - name: taskboard-backend
