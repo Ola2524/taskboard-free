@@ -24,6 +24,24 @@ npm install
 npm run dev                       # http://localhost:5173
 ```
 
+## Run with Docker Compose
+
+Prerequisites: Docker Engine 24+ and Docker Compose v2.
+
+```bash
+docker compose up -d --build
+```
+
+| Service  | Port  | URL                          |
+|----------|-------|------------------------------|
+| Frontend | 5173 | http://localhost:5173        |
+| API      | 4000 | http://localhost:4000        |
+| Postgres | 5432 | localhost:5432 (taskboard)   |
+
+- The backend runs `prisma migrate deploy` automatically on startup.
+- Data persists in the `pgdata` Docker volume.
+- To reset everything: `docker compose down --volumes`.
+
 ## Scripts
 
 | Folder | Script | What it does |
@@ -45,6 +63,7 @@ The frontend has no test script.
 | `PORT` | backend | Listen port, default `4000` |
 | `CORS_ORIGIN` | backend | Comma-separated origins allowed to call the API |
 | `VITE_API_URL` | frontend (build time) | Base URL of the API |
+| `VITE_API_URL` (Dockerfile ARG) | frontend (Docker build) | API base URL baked into the bundle; defaults to `http://localhost:4000` in compose |
 
 ## API
 
