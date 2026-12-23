@@ -16,3 +16,11 @@ describe("POST /tasks", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("POST /tasks priority", () => {
+  it("defaults priority to medium when not provided", async () => {
+    const res = await request(createApp()).post("/tasks").send({ title: "Priority test" });
+    expect(res.status).toBe(201);
+    expect(res.body.priority).toBe("medium");
+  });
+});
