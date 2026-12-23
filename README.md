@@ -89,3 +89,30 @@ Pull the image locally with:
 ```bash
 docker pull ghcr.io/ola2524/taskboard-free:latest
 ```
+
+## AWS Deployment (Terraform)
+
+Prerequisites: AWS CLI configured with appropriate IAM permissions, Terraform >= 1.5, and a Neon Postgres `DATABASE_URL`.
+
+```bash
+cd terraform
+terraform init -backend=false   # for validation only
+terraform fmt -check -recursive
+terraform validate
+# For actual deployment:
+terraform init
+terraform apply -var "database_url=postgresql://user:pass@host:5432/db" -var "aws_region=us-east-1"
+```
+
+Outputs:
+
+- **ALB DNS name** — use this as `VITE_API_URL` for the frontend.
+- **ECR repository URL**
+- **ECS cluster name**
+
+Notes:
+
+- The backend image is built and pushed to GHCR by the `push-ghcr.yml` workflow; update the `container_image` variable to the specific `sha-<sha>` tag for reproducible deploys.
+- `DATABASE_URL` is stored in AWS Secrets Manager and injected into the Fargate task at runtime.
+- The GitHub Actions workflow `terraform-validate.yml` runs `terraform fmt -check` and `terraform validate` on every PR/push touching `terraform/`.
+

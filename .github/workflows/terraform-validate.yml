@@ -1,0 +1,37 @@
+name: Terraform Validate
+
+'on':
+  push:
+    branches: [main, develop]
+    paths: ['terraform/**', '.github/workflows/terraform-validate.yml']
+  pull_request:
+    branches: [main, develop]
+    paths: ['terraform/**', '.github/workflows/terraform-validate.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.5.7"
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+        working-directory: terraform
+
+      - name: Terraform init
+        run: terraform init -backend=false
+        working-directory: terraform
+
+      - name: Terraform validate
+        run: terraform validate
+        working-directory: terraform
