@@ -1,0 +1,21 @@
+{
+  "version": "55.0.0",
+  "files": {
+    "2ee506fc506988eb5dd54a3763c4f177bf4f42fc45a00d19fa55af2007d66b72": {
+      "displayName": "TaskboardStack Template",
+      "source": {
+        "path": "TaskboardStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-us-east-1-aaae7416": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-us-east-1",
+          "objectKey": "2ee506fc506988eb5dd54a3763c4f177bf4f42fc45a00d19fa55af2007d66b72.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
