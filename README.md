@@ -67,3 +67,30 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Deploying to Vercel
+
+This project includes a GitHub Actions workflow (`.github/workflows/deploy-vercel.yml`) that automatically deploys the frontend to Vercel on every push to the `main` branch.
+
+### Prerequisites
+
+1. Create a Vercel account and link your GitHub account.
+2. Create a new Vercel project pointing to this repository. Set the **Root Directory** to `frontend` (or rely on the `vercel.json` at the repo root, which already specifies this).
+3. Note the **Vercel Project ID** and **Organization ID** from the Vercel dashboard (Project Settings → General).
+
+### Required GitHub Secrets
+
+Add the following secrets in your GitHub repository under **Settings → Secrets and variables → Actions**:
+
+| Secret Name          | Description                                                        |
+|----------------------|--------------------------------------------------------------------|
+| `VERCEL_TOKEN`       | A Vercel team/project token (Vercel Dashboard → Account Settings → Tokens) |
+| `VERCEL_ORG_ID`      | Your Vercel organization ID                                        |
+| `VERCEL_PROJECT_ID`  | The Vercel project ID for this deployment                          |
+| `VITE_API_URL`       | The public URL of your deployed backend API (e.g. `https://api.example.com`) |
+
+### How it works
+
+- On every push or pull request to `main`, the workflow installs frontend dependencies, runs lint, typecheck, and build, then deploys to Vercel using the `amondnet/vercel-action`.
+- The `VITE_API_URL` secret is injected as a build-time environment variable so the frontend bundle calls the correct backend URL in production.
+- The `vercel.json` at the repo root configures Vercel to use Vite as the framework, build from the `frontend/` directory, and serve the `dist/` output with SPA fallback routing.
