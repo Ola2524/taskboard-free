@@ -55,3 +55,17 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Deploying the frontend to Vercel
+
+The React frontend is deployed to Vercel automatically on every push to `main` via the `deploy-vercel.yml` GitHub Actions workflow.
+
+| Secret | Purpose |
+|---|---|
+| `VERCEL_TOKEN` | Vercel API token with deploy permissions for the project. |
+| `VERCEL_ORG_ID` | The Vercel organization ID that owns the project. |
+| `VERCEL_PROJECT_ID` | The Vercel project ID for the frontend. |
+
+> `VITE_API_URL` must also be set as a GitHub Actions secret — it is the build-time API base URL baked into the frontend bundle.
+
+> The backend is NOT deployed by this workflow; it is deployed separately (e.g. via the existing Dockerfile / docker-compose setup).
