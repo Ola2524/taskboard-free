@@ -1,4 +1,4 @@
-export type Task = { id: number; title: string; done: boolean; createdAt: string };
+export type Task = { id: number; title: string; done: boolean; priority: string; createdAt: string };
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
 
@@ -12,6 +12,9 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const listTasks = () => call<Task[]>("/tasks");
-export const createTask = (title: string) => call<Task>("/tasks", { method: "POST", body: JSON.stringify({ title }) });
+export const createTask = (title: string, priority: string = "medium") =>
+  call<Task>("/tasks", { method: "POST", body: JSON.stringify({ title, priority }) });
 export const setDone = (id: number, done: boolean) =>
   call<Task>(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify({ done }) });
+export const setPriority = (id: number, priority: string) =>
+  call<Task>(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify({ priority }) });

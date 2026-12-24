@@ -1,0 +1,9 @@
+{
+  "project": "taskboard",
+  "environment": "prod",
+  "containerImage": "ghcr.io/ola2524/taskboard-backend:latest",
+  "containerPort": 4000,
+  "desiredCount": 1,
+  "secretsManagerDatabaseUrlSecretName": "taskboard/database-url",
+  "frontendUrl": "https://taskboard.vercel.app"
+}

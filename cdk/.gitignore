@@ -1,0 +1,6 @@
+*.js
+!.eslintrc.json
+*.d.ts
+node_modules
+cdk.out
+.env
