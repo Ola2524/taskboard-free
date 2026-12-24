@@ -40,19 +40,27 @@ http {\n\
         server_name _;\n\
         root /usr/share/nginx/html;\n\
         index index.html;\n\
+        location = /health {\n\
+            proxy_pass http://127.0.0.1:4000/health;\n\
+            proxy_set_header Host $host;\n\
+        }\n\
+        location = /health/db {\n\
+            proxy_pass http://127.0.0.1:4000/health/db;\n\
+            proxy_set_header Host $host;\n\
+        }\n\
         location / {\n\
-            try_files \$uri /index.html;\n\
+            try_files $uri /index.html;\n\
         }\n\
         location /api/ {\n\
             proxy_pass http://127.0.0.1:4000/;\n\
-            proxy_set_header Host \$host;\n\
-            proxy_set_header X-Real-IP \$remote_addr;\n\
+            proxy_set_header Host $host;\n\
+            proxy_set_header X-Real-IP $remote_addr;\n\
         }\n\
     }\n\
 }\n' > /etc/nginx/nginx.conf \
     && rm -f /etc/nginx/http.d/default.conf \
     && mkdir -p /var/lib/nginx/tmp /var/log/nginx \
-    && chown -R appuser:appuser /app /var/lib/nginx /var/log/nginx /etc/nginx
+    && chown -R appuser:appuser /app /usr/share/nginx/html /var/lib/nginx /var/log/nginx /etc/nginx
 ENV PORT=4000 \
     NODE_ENV=production
 USER appuser
