@@ -1,0 +1,25 @@
+# ---------- Stage 1: deps ----------
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY backend/package.json backend/package-lock.json* ./
+RUN sh -c 'if [ -f package-lock.json ]; then npm ci; else npm install; fi'
+
+# ---------- Stage 2: build ----------
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY backend/ .
+RUN npx prisma generate && npm run build
+
+# ---------- Stage 3: runtime ----------
+FROM node:20-alpine AS runtime
+WORKDIR /app
+RUN apk add --no-cache openssl
+RUN addgroup -S app && adduser -S app -G app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/prisma ./prisma
+COPY --from=build /app/package.json ./package.json
+USER app
+EXPOSE 4000
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
