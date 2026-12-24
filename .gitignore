@@ -6,9 +6,10 @@ dist/
 .vercel
 coverage/
 
-# Terraform
-terraform/.terraform/
-terraform/*.tfstate
-terraform/*.tfstate.*
-terraform/terraform.tfvars
-terraform/crash.log
+infra/node_modules/
+infra/dist/
+infra/cdk.out/
+infra/*.js
+!infra/jest.config.js
+infra/*.d.ts
+infra/.env
