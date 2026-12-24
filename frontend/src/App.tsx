@@ -5,6 +5,7 @@ export function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [priority, setPriority] = useState("medium");
 
   useEffect(() => {
     listTasks().then(setTasks).catch((e: Error) => setError(e.message));
@@ -36,6 +37,11 @@ export function App() {
       <h1>Taskboard</h1>
       <form onSubmit={onSubmit}>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New task" />
+        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
         <button type="submit">Add</button>
       </form>
       {error && <p className="error">Could not reach the API: {error}</p>}

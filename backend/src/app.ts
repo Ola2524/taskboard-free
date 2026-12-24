@@ -46,8 +46,9 @@ export function createApp() {
       return;
     }
     const done = Boolean(req.body?.done);
+    const priority = typeof req.body?.priority === "string" && req.body.priority.trim() ? req.body.priority.trim() : undefined;
     try {
-      const task = await prisma.task.update({ where: { id }, data: { done } });
+      const task = await prisma.task.update({ where: { id }, data: { done, ...(priority ? { priority } : {}) } });
       res.json(task);
     } catch {
       res.status(404).json({ error: "task not found" });
