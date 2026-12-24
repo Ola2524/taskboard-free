@@ -1,5 +1,8 @@
 name: Deploy to Vercel
 
+# Required repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, DATABASE_URL
+# Optional repository variable: VERCEL_PRODUCTION_URL (used by the health check if set)
+
 on:
   push:
     branches: [main]
@@ -8,16 +11,51 @@ concurrency:
   group: vercel-deploy
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Run database migrations
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx prisma migrate deploy
+
   deploy:
+    needs: migrate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Deploy to Vercel
+        id: vercel-deploy
         uses: amondnet/vercel-action@v25
         with:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
           vercel-args: "--prod"
+
+      # Health check: VERCEL_PRODUCTION_URL (repo variable) is optional and takes
+      # precedence when set; otherwise fall back to the vercel-action preview-url
+      # output, which for --prod deploys is the production URL.
+      - name: Post-deploy health check
+        run: |
+          sleep 10
+          curl -sf "${{ vars.VERCEL_PRODUCTION_URL || steps.vercel-deploy.outputs.preview-url }}/health"
