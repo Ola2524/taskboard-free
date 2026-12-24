@@ -5,10 +5,12 @@ on:
     branches: [main, master]
     paths:
       - "terraform/**"
+      - "aws-transform/**"
   pull_request:
     branches: [main, master]
     paths:
       - "terraform/**"
+      - "aws-transform/**"
 
 permissions:
   contents: read
@@ -37,3 +39,27 @@ jobs:
 
       - name: Terraform validate
         run: terraform validate
+
+  terraform-validate-transform:
+    name: Terraform fmt & validate (aws-transform)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aws-transform
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.7.0"
+
+      - name: Terraform init
+        run: terraform init -backend=false
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Terraform fmt (check)
+        run: terraform fmt -check -recursive

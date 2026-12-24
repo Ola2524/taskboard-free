@@ -1,0 +1,49 @@
+name: aws-transform
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "terraform/**"
+      - "aws-transform/**"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "terraform/**"
+      - "aws-transform/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aws-transform
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.0
+
+      - name: Terraform Init
+        run: terraform init -backend=false
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Show
+        working-directory: .
+        run: terraform show -json > /tmp/transform.json
+
+      - name: Deploy (manual, operator-run)
+        run: |
+          # No deployment happens in CI.
+          # The operator runs `terraform apply` locally to produce the CloudFormation template.
