@@ -1,0 +1,17 @@
+{
+  "awsRegion": "us-east-1",
+  "project": "taskboard",
+  "environment": "prod",
+  "vpcCidr": "10.0.0.0/16",
+  "publicSubnetCidrs": ["10.0.1.0/24", "10.0.2.0/24"],
+  "containerPort": 4000,
+  "taskCpu": 256,
+  "taskMemory": 512,
+  "taskCount": 1,
+  "imageTag": "latest",
+  "ecrImageUri": "CHANGE_ME",
+  "databaseUrl": "CHANGE_ME",
+  "corsOrigin": "CHANGE_ME",
+  "albTargetGroupHealthCheckPath": "/health",
+  "albTargetGroupHealthCheckPort": "4000"
+}
