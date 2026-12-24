@@ -55,3 +55,13 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Deploying to Vercel
+
+1. Push this repository to GitHub (if not already done).
+2. Go to https://vercel.com and sign in, then click "Add New... > Project".
+3. Import the `Ola2524/taskboard-free` repository.
+4. Vercel will auto-detect the framework as Vite (via `vercel.json` with `rootDirectory: frontend`). Confirm the settings: Framework Preset = Vite, Build Command = `npm run build`, Output Directory = `dist`, Install Command = `npm ci`.
+5. Under "Environment Variables", add `VITE_API_URL` set to the public URL of your deployed backend API (the Express server in `backend/`). This is required so the deployed frontend can reach the API.
+6. Click "Deploy". Vercel will install dependencies, run the build, and serve the static `dist/` output.
+7. On every push to the `main` branch, Vercel automatically redeploys.
