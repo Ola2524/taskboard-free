@@ -14,7 +14,7 @@
       },
       "trace": [
         "    ...new Vpc2 in aws-cdk-lib...",
-        "    at new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:21:16)",
+        "    at new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:38:16)",
         "    at <anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
         "    ...node internals, ts-node..."
       ]
@@ -22,6 +22,99 @@
     {
       "type": "aws:cdk:templateFile",
       "data": "TaskboardStack.template.json"
+    }
+  ],
+  "/TaskboardStack/BackendService": [
+    {
+      "type": "aws:cdk:warning",
+      "data": "minHealthyPercent has not been configured so the default value of 50% is used. The number of running tasks will decrease below the desired count during deployments etc. See https://github.com/aws/aws-cdk/issues/31705 [ack: @aws-cdk/aws-ecs:minHealthyPercent]",
+      "trace": [
+        "Annotations.addMessage (/home/daytona/taskboard-free/infra/node_modules/aws-cdk-lib/core/lib/annotations.js:1:4179)",
+        "Annotations.addWarningV2 (/home/daytona/taskboard-free/infra/node_modules/aws-cdk-lib/core/lib/annotations.js:1:2785)",
+        "new BaseService2 (/home/daytona/taskboard-free/infra/node_modules/aws-cdk-lib/aws-ecs/lib/base/base-service.js:1:16436)",
+        "new BaseService2 (/home/daytona/taskboard-free/infra/node_modules/aws-cdk-lib/core/lib/no-box-stack-traces.js:1:349)",
+        "new FargateService2 (/home/daytona/taskboard-free/infra/node_modules/aws-cdk-lib/aws-ecs/lib/fargate/fargate-service.js:1:8083)",
+        "new FargateService2 (/home/daytona/taskboard-free/infra/node_modules/aws-cdk-lib/core/lib/prop-injectable.js:1:861)",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:187:20)",
+        "Object.<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "Module._compile (node:internal/modules/cjs/loader:1705:14)",
+        "Module.m._compile (/home/daytona/taskboard-free/infra/node_modules/ts-node/src/index.ts:1618:23)",
+        "node:internal/modules/cjs/loader:1838:10",
+        "Object.require.extensions.<computed> [as .ts] (/home/daytona/taskboard-free/infra/node_modules/ts-node/src/index.ts:1621:12)",
+        "Module.load (node:internal/modules/cjs/loader:1441:32)",
+        "Function._load (node:internal/modules/cjs/loader:1263:12)",
+        "TracingChannel.traceSync (node:diagnostics_channel:328:14)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:237:24)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "phase4 (/home/daytona/taskboard-free/infra/node_modules/ts-node/src/bin.ts:649:14)",
+        "bootstrap (/home/daytona/taskboard-free/infra/node_modules/ts-node/src/bin.ts:95:10)",
+        "main (/home/daytona/taskboard-free/infra/node_modules/ts-node/src/bin.ts:55:10)",
+        "Object.<anonymous> (/home/daytona/taskboard-free/infra/node_modules/ts-node/src/bin.ts:800:3)",
+        "Module._compile (node:internal/modules/cjs/loader:1705:14)",
+        "Object.<anonymous> (node:internal/modules/cjs/loader:1838:10)",
+        "Module.load (node:internal/modules/cjs/loader:1441:32)",
+        "Function._load (node:internal/modules/cjs/loader:1263:12)",
+        "TracingChannel.traceSync (node:diagnostics_channel:328:14)",
+        "wrapModuleLoad (node:internal/modules/cjs/loader:237:24)",
+        "Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+        "node:internal/main/run_main_module:36:49"
+      ]
+    }
+  ],
+  "/TaskboardStack/AlbDnsName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlbDnsName"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:204:5)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/EcrRepositoryUrl": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcrRepositoryUrl"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:208:5)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/EcsClusterName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcsClusterName"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:212:5)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/EcsServiceName": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcsServiceName"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:216:5)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
     }
   ],
   "/TaskboardStack/BootstrapVersion": [
@@ -59,7 +152,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...new Vpc2 in aws-cdk-lib...",
-        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:21:16)",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:38:16)",
         "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -74,7 +167,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...new Vpc2 in aws-cdk-lib...",
-        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:21:16)",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:38:16)",
         "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -89,7 +182,7 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...new Vpc2 in aws-cdk-lib...",
-        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:21:16)",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:38:16)",
         "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -104,7 +197,185 @@
       "type": "aws:cdk:creationStack",
       "data": [
         "...new Repository2 in aws-cdk-lib...",
-        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:36:20)",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:53:20)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/AlbSg/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlbSg1155C1BE"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new SecurityGroup2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:61:19)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/EcsSg/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcsSg17B4B0B3"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new SecurityGroup2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:71:18)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/EcsSg/from TaskboardStackAlbSg1CBC3846:4000": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcsSgfromTaskboardStackAlbSg1CBC384640009DB5AD6D"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/TaskboardStack/Alb/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "Alb16C2F182"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new ApplicationLoadBalancer2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:79:16)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/BackendTg/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BackendTg71B60382"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new ApplicationTargetGroup2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:85:22)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/BackendLogGroup/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BackendLogGroupDA10F1B2"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new LogGroup2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:111:28)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/Cluster/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "ClusterEB0386A7"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Cluster2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:119:20)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/DatabaseUrlSecret/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "DatabaseUrlSecretFA7DE062"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Secret2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:128:30)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/EcsTaskExecutionRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcsTaskExecutionRoleC0B6A84D"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Role2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:136:33)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/EcsTaskRole/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcsTaskRole8DFA0181"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new Role2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:145:24)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/BackendTaskDef/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BackendTaskDef6ECE986E"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new FargateTaskDefinition2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:157:20)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/BackendService/Service": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "BackendService7A4224EE"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...new FargateService2 in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:187:20)",
         "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
         "...node internals, ts-node, ts-node..."
       ]
@@ -176,7 +447,7 @@
         ".../home/daytona/taskboard-free/infra/node_modules/aws-cdk-lib/aws-ec2/lib/vpc.js:1:229 in aws-cdk-lib...",
         "Array.forEach (:)",
         "...new Vpc2 in aws-cdk-lib...",
-        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:21:16)",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:38:16)",
         "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
         "...node internals, ts-node..."
       ]
@@ -235,7 +506,50 @@
         ".../home/daytona/taskboard-free/infra/node_modules/aws-cdk-lib/aws-ec2/lib/vpc.js:1:229 in aws-cdk-lib...",
         "Array.forEach (:)",
         "...new Vpc2 in aws-cdk-lib...",
-        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:21:16)",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:38:16)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals, ts-node..."
+      ]
+    }
+  ],
+  "/TaskboardStack/Alb/HttpListener/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "AlbHttpListener00C8B33E"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...PropertyInjectable.<anonymous> in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:102:34)",
+        "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
+        "...node internals..."
+      ]
+    }
+  ],
+  "/TaskboardStack/EcsTaskExecutionRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcsTaskExecutionRoleDefaultPolicyDCEEFDC3"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...aws-cdk-lib...",
+        "(no user code in 10 frames, use --stack-trace-limit to capture more)"
+      ]
+    }
+  ],
+  "/TaskboardStack/EcsTaskRole/DefaultPolicy/Resource": [
+    {
+      "type": "aws:cdk:logicalId",
+      "data": "EcsTaskRoleDefaultPolicy50882C77"
+    },
+    {
+      "type": "aws:cdk:creationStack",
+      "data": [
+        "...PropertyInjectable.<anonymous> in aws-cdk-lib...",
+        "new TaskboardStack (/home/daytona/taskboard-free/infra/lib/taskboard-stack.ts:149:22)",
         "<anonymous> (/home/daytona/taskboard-free/infra/bin/app.ts:5:1)",
         "...node internals, ts-node..."
       ]
