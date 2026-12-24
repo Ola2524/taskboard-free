@@ -85,6 +85,8 @@ The `.github/workflows/deploy-backend-vercel.yml` workflow deploys the Express A
 
 The existing `VERCEL_ORG_ID` and `VERCEL_TOKEN` secrets are shared between both workflows.
 
+The `deploy-backend-vercel.yml` workflow now includes a `migrate` job that runs `npx prisma migrate deploy` against Neon using the `DATABASE_URL` secret. The `deploy-backend` job only runs after `migrate` succeeds (`needs: migrate`), which ensures the database schema is always up to date before new backend code is deployed.
+
 Once all secrets are set, every push to `main` will deploy both the frontend and the backend to their respective Vercel projects.
 
 Once these secrets are set, every push to the `main` branch will automatically trigger a production deployment to Vercel.
