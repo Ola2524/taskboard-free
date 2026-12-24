@@ -1,0 +1,62 @@
+name: Kind Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: kind-test
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kind-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.backend
+          tags: taskboard/backend:kind
+          load: true
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.frontend
+          build-args: |
+            VITE_API_URL=http://taskboard-backend:4000
+          tags: taskboard/frontend:kind
+          load: true
+
+      - name: Install kind
+        run: |
+          curl -sLo kind https://kind.sigs.k8s.io/dl/v0.23.0/kind-linux-amd64
+          chmod +x kind
+          sudo mv kind /usr/local/bin/
+
+      - name: Create kind cluster
+        run: kind create cluster --name taskboard --wait 120s
+
+      - name: Load images into kind
+        run: kind load docker-image taskboard/backend:kind taskboard/frontend:kind --name taskboard
+
+      - name: Run smoke test
+        run: bash scripts/kind-smoke-test.sh
+
+      - name: Cleanup
+        if: always()
+        run: kind delete cluster --name taskboard
