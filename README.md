@@ -66,6 +66,17 @@ The frontend has no test script.
 6. Click "Deploy". Vercel will install dependencies, run the build, and serve the static `dist/` output.
 7. On every push to the `main` branch, Vercel automatically redeploys.
 
+## GitHub Workflows
+
+| Workflow | Trigger | Secrets Required |
+|---|---|---|
+| `ci.yml` | Push to `main`, pull requests to `main` | None |
+| `cdk-synth.yml` | Push to `main` or PR to `main` when `infra/**` changes | None |
+| `deploy-vercel.yml` | Push to `main` | `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `VERCEL_TOKEN`, `VITE_API_URL` |
+| `deploy-backend-vercel.yml` | Push to `main` | `DATABASE_URL`, `VERCEL_ORG_ID`, `VERCEL_BACKEND_PROJECT_ID`, `VERCEL_TOKEN`, `CORS_ORIGIN` |
+| `push-ghcr.yml` | Push to `main`, manual dispatch | `GITHUB_TOKEN` (automatic) |
+| `k8s-kind-test.yml` | Push to `main`, pull requests to `main` | `GITHUB_TOKEN` (automatic) |
+
 ## GitHub Actions: Vercel Deployment Secrets
 
 The `.github/workflows/deploy-vercel.yml` workflow requires four GitHub repository secrets to be set in the GitHub repo settings (Settings > Secrets and variables > Actions):
