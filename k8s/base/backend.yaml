@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskboard-backend
+  namespace: taskboard
+  labels:
+    app: taskboard-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taskboard-backend
+  template:
+    metadata:
+      labels:
+        app: taskboard-backend
+    spec:
+      initContainers:
+        - name: wait-for-db
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - until pg_isready -h taskboard-db -U taskboard; do sleep 2; done
+      containers:
+        - name: backend
+          image: taskboard/backend:latest
+          ports:
+            - name: http
+              containerPort: 4000
+          env:
+            - name: DATABASE_URL
+              value: postgresql://taskboard:taskboard@taskboard-db:5432/taskboard
+            - name: PORT
+              value: "4000"
+            - name: CORS_ORIGIN
+              valueFrom:
+                configMapKeyRef:
+                  name: taskboard-config
+                  key: CORS_ORIGIN
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health/db
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskboard-backend
+  namespace: taskboard
+  labels:
+    app: taskboard-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: taskboard-backend
+  ports:
+    - name: http
+      port: 4000
+      targetPort: 4000

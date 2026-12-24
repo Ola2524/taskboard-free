@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskboard-config
+  namespace: taskboard
+data:
+  CORS_ORIGIN: http://taskboard-frontend
+  VITE_API_URL: http://taskboard-backend:4000
