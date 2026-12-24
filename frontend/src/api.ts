@@ -1,6 +1,6 @@
 export type Task = { id: number; title: string; done: boolean; createdAt: string };
 
-const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+const API_URL = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
