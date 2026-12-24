@@ -1,0 +1,15 @@
+aws_region                            = "us-east-1"
+project                               = "taskboard"
+environment                           = "prod"
+vpc_cidr                              = "10.0.0.0/16"
+public_subnet_cidrs                   = ["10.0.1.0/24", "10.0.2.0/24"]
+container_port                        = 4000
+task_cpu                              = 256
+task_memory                           = 512
+task_count                            = 1
+image_tag                             = "latest"
+ecr_image_uri                         = "CHANGE_ME"
+database_url                          = "CHANGE_ME"
+cors_origin                           = "CHANGE_ME"
+alb_target_group_health_check_path    = "/health"
+alb_target_group_health_check_port    = "4000"
