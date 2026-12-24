@@ -55,3 +55,34 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Deploying to Vercel
+
+The frontend is deployed to Vercel automatically via GitHub Actions on every push to `main`.
+
+### One-time setup
+
+1. **Create a Vercel project** (if not already done):
+   - Go to [vercel.com/new](https://vercel.com/new) and import this repository.
+   - Set the **Root Directory** to `frontend`.
+   - Set the **Build Command** to `npm run build`.
+   - Set the **Output Directory** to `dist`.
+   - Vercel will auto-detect the Vite framework.
+
+2. **Add environment variables in Vercel**:
+   - Go to your Vercel project -> **Settings** -> **Environment Variables**.
+   - Add `VITE_API_URL` with the value of your backend's public URL (e.g. `https://api.yourdomain.com`).
+   - This variable is inlined at build time by Vite.
+
+3. **Add GitHub Actions secrets**:
+   - Go to your GitHub repository -> **Settings** -> **Secrets and variables** -> **Actions**.
+   - Add the following secrets:
+     - `VERCEL_TOKEN` — a Vercel team token (create at [vercel.com/account/tokens](https://vercel.com/account/tokens)).
+     - `VERCEL_ORG_ID` — your Vercel organization ID (visible in the Vercel dashboard URL or team settings).
+     - `VERCEL_PROJECT_ID` — the project ID of your Vercel project (visible in the project's **Settings** -> **General** page).
+
+### How it works
+
+- The `vercel.json` at the repo root configures Vercel to build from the `frontend/` subdirectory.
+- The GitHub Actions workflow `.github/workflows/deploy-vercel.yml` triggers on every push to `main` and deploys to Vercel in production mode.
+- The existing CI workflow (`.github/workflows/ci.yml`) continues to run lint, typecheck, test, and build checks on all PRs and pushes independently of the deploy.
