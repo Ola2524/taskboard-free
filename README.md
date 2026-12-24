@@ -24,6 +24,21 @@ npm install
 npm run dev                       # http://localhost:5173
 ```
 
+## Run with Docker Compose
+
+```bash
+cp .env.example .env   # then edit DATABASE_URL if your Postgres is not the default
+docker compose up --build
+```
+
+| Service | Host port | Notes |
+|---|---|---|
+| `db` | 5432 | PostgreSQL 16, user/pass/db `taskboard`/`taskboard`/`taskboard` |
+| `backend` | 4000 | Express API; runs `prisma migrate deploy` on start |
+| `frontend` | 5173 | Serves the built Vite app |
+
+The compose file reads `DATABASE_URL`, `PORT`, `CORS_ORIGIN`, and `VITE_API_URL` from the root `.env` (see `.env.example`).
+
 ## Scripts
 
 | Folder | Script | What it does |
@@ -45,6 +60,8 @@ The frontend has no test script.
 | `PORT` | backend | Listen port, default `4000` |
 | `CORS_ORIGIN` | backend | Comma-separated origins allowed to call the API |
 | `VITE_API_URL` | frontend (build time) | Base URL of the API |
+
+> For Docker Compose, set these in the root .env (see .env.example), not in backend/.env or frontend/.env.
 
 ## API
 
