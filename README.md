@@ -119,3 +119,40 @@ The backend Express API is deployed to Vercel as a serverless function via the w
 - On every push or pull request to `main`, the workflow installs backend dependencies, generates the Prisma client, runs lint, typecheck, and build, then deploys to Vercel using the `amondnet/vercel-action`.
 - The `backend/vercel.json` configures Vercel to use the `@vercel/node` builder for the `api/index.ts` entry point and route all requests to it.
 - The `DATABASE_URL` secret is injected as an environment variable so the Prisma client can connect to the database at runtime.
+
+## Deploying the Backend to AWS (ECS Fargate)
+
+The backend can be deployed to AWS using Terraform. The infrastructure includes:
+
+- **VPC** with two public subnets (no NAT gateway)
+- **ECR** repository for the backend Docker image
+- **ECS Fargate** cluster running a single backend task
+- **Application Load Balancer** (ALB) on port 80
+- **AWS Secrets Manager** for the Neon `DATABASE_URL`
+- **IAM roles** for ECS task execution and secret access
+
+### Prerequisites
+
+- AWS CLI configured with credentials that have permission to create the resources above
+- A Neon PostgreSQL database with a connection string
+- The backend Docker image pushed to ECR (see `push-ghcr.yml` for GHCR; for ECR, use `aws ecr get-login-password | docker login --username AWS --password-stdin <account-id>.dkr.ecr.<region>.amazonaws.com`)
+
+### Setup
+
+1. Store the Neon connection string in AWS Secrets Manager:
+   ```bash
+   aws secretsmanager put-secret-value \
+     --secret-id taskboard/database-url \
+     --secret-string "postgresql://user:pass@host:5432/db"
+   ```
+2. Initialize and apply Terraform:
+   ```bash
+   cd terraform
+   terraform init
+   terraform apply
+   ```
+3. Push the backend image to ECR and update the ECS task definition to use the new image tag.
+
+### CI/CD
+
+The `terraform-validate.yml` workflow runs `terraform fmt -check` and `terraform validate` on every push and pull request that touches the `terraform/` directory. It does **not** run `terraform plan` or `terraform apply`.

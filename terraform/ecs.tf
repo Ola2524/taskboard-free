@@ -131,9 +131,3 @@ resource "aws_cloudwatch_log_group" "backend" {
     Name = "${var.project_name}-backend-logs"
   }
 }
-
-variable "cors_origin" {
-  description = "Comma-separated CORS origins for the backend"
-  type        = string
-  default     = "https://your-frontend.vercel.app"
-}

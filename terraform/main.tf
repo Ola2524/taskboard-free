@@ -13,18 +13,6 @@ provider "aws" {
   region = var.aws_region
 }
 
-variable "aws_region" {
-  description = "AWS region to deploy into"
-  type        = string
-  default     = "us-east-1"
-}
-
-variable "project_name" {
-  description = "Prefix for all AWS resources"
-  type        = string
-  default     = "taskboard"
-}
-
 # --- VPC ---
 resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
