@@ -24,6 +24,18 @@ npm install
 npm run dev                       # http://localhost:5173
 ```
 
+## Run with Docker Compose
+
+Build and run the full stack (PostgreSQL, API, and web UI) with Docker Compose.
+
+```bash
+docker compose up --build
+```
+
+The API is available at http://localhost:4000 and the web UI at http://localhost:5173. Database data persists in the `db_data` volume.
+
+To stop and remove everything, run `docker compose down` (add `-v` to also delete the database volume).
+
 ## Scripts
 
 | Folder | Script | What it does |
