@@ -5,3 +5,10 @@ dist/
 !.env.example
 .vercel
 coverage/
+
+# AWS CDK
+infra/cdk.out/
+infra/cdk.context.json
+infra/*.js
+!infra/jest.config.js
+infra/node_modules/
