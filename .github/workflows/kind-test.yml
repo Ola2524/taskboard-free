@@ -1,0 +1,50 @@
+name: kind-test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kind-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: taskboard-test
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull images from GHCR
+        run: |
+          docker pull ghcr.io/ola2524/taskboard-free-backend:latest
+          docker pull ghcr.io/ola2524/taskboard-free-frontend:latest
+
+      - name: Load images into kind
+        run: kind load docker-image ghcr.io/ola2524/taskboard-free-backend:latest ghcr.io/ola2524/taskboard-free-frontend:latest --name taskboard-test
+
+      - name: Apply Kubernetes manifests
+        run: kubectl apply -k k8s/base/
+
+      - name: Wait for pods ready
+        run: kubectl wait --for=condition=ready pod --all -n taskboard --timeout=180s
+
+      - name: Verify backend health
+        run: kubectl exec -n taskboard $(kubectl get pod -n taskboard -l app=backend -o jsonpath="{.items[0].metadata.name}") -- wget -qO- http://localhost:4000/health
+
+      - name: Verify frontend
+        run: kubectl exec -n taskboard $(kubectl get pod -n taskboard -l app=frontend -o jsonpath="{.items[0].metadata.name}") -- wget -qO- http://localhost:80/
+
+      - name: Cleanup
+        if: always()
+        run: kind delete cluster --name taskboard-test

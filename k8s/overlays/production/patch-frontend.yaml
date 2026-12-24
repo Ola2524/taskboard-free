@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: taskboard
+spec:
+  template:
+    spec:
+      containers:
+        - name: frontend
+          env:
+            - name: VITE_API_URL
+              value: https://api.taskboard.example.com

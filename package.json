@@ -1,0 +1,10 @@
+{
+  "name": "taskboard-free",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sh -c 'cd backend && npx tsx watch src/server.ts & cd frontend && npx vite --port 3000 --host & wait'",
+    "lint:backend": "cd backend && npm run lint",
+    "lint:frontend": "cd frontend && npm run lint"
+  }
+}
