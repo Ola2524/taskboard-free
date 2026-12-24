@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: taskboard
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Service
+      name: taskboard-frontend
+    patch: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: taskboard-frontend
+      spec:
+        type: NodePort
+        ports:
+          - name: http
+            port: 80
+            targetPort: 80
+            nodePort: 30080
+
+images:
+  - name: ghcr.io/ola2524/taskboard-free
+    newName: ghcr.io/ola2524/taskboard-free
+    newTag: latest
