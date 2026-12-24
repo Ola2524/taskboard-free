@@ -55,3 +55,19 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Deploy the frontend to Vercel
+
+The frontend (`frontend/`) is configured for Vercel via `frontend/vercel.json`.
+
+1. In Vercel, create a new project and import this repository.
+2. Vercel auto-detects the framework as Vite and uses `frontend/` as the root
+   directory (set in `frontend/vercel.json`).
+3. Add the environment variable `VITE_API_URL` with the URL of your deployed
+   backend (e.g. `https://your-backend.example.com`). This is a **build-time**
+   variable — set it before the first deploy and re-deploy after any change.
+4. Deploy. Vercel runs `npm ci` and `npm run build` in `frontend/` and serves
+   the resulting `dist/` directory with SPA fallback routing.
+
+The backend is **not** deployed to Vercel by this setup; it is deployed
+separately (e.g. via the existing Dockerfile / docker-compose.yml).
