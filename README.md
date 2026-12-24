@@ -85,21 +85,22 @@ No extra secret is required: the workflow uses the built-in `GITHUB_TOKEN` with 
     docker login ghcr.io   # use a GitHub personal access token with `read:packages`
     docker pull ghcr.io/ola2524/taskboard-backend:latest
 
-## AWS Deployment (Terraform)
+## AWS Deployment (CDK)
 
-The backend is deployed to AWS ECS Fargate via Terraform. Infrastructure lives in `infra/`.
+The backend is deployed to AWS ECS Fargate via AWS CDK (TypeScript). Infrastructure lives in `cdk/`.
 
 ### Prerequisites
 - AWS credentials with permissions for EC2, ECS, ECR, ELB, IAM, and Secrets Manager
 - An existing AWS Secrets Manager secret containing the Neon `DATABASE_URL` (default name: `taskboard/database-url`)
-- The backend Docker image pushed to ECR (or GHCR if using `var.container_image`)
+- The backend Docker image pushed to ECR (or GHCR if using the default)
 
 ### Usage
 ```bash
-cd infra
-terraform init
-terraform plan
-terraform apply
+cd cdk
+npm install
+npx cdk bootstrap
+npx cdk synth
+npx cdk deploy
 ```
 
 ### Key Resources
@@ -111,4 +112,4 @@ terraform apply
 - **Secrets Manager**: `DATABASE_URL` injected via ECS `secrets` (no plaintext in task definition)
 
 ### CI/CD
-The `terraform-validate` job in `.github/workflows/ci.yml` runs `terraform fmt -check` and `terraform validate` on every PR and push to main. No plan or apply is run in CI.
+The `cdk-validate` job in `.github/workflows/ci.yml` runs `cdk synth` on every PR and push to main. No deploy is run in CI.
