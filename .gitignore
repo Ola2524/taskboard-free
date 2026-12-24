@@ -5,3 +5,11 @@ dist/
 !.env.example
 .vercel
 coverage/
+
+infra/node_modules/
+infra/dist/
+infra/cdk.out/
+infra/*.js
+!infra/jest.config.js
+infra/*.d.ts
+infra/.env

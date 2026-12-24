@@ -1,0 +1,36 @@
+name: "CDK Synth"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "infra/**"
+permissions:
+  contents: read
+concurrency:
+  group: cdk-synth-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  cdk:
+    name: "CDK Synth"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+      - name: "Setup Node.js"
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - name: "Install dependencies"
+        run: npm ci
+      - name: "CDK Synth"
+        run: npx cdk synth

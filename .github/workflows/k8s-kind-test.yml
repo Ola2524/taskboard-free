@@ -1,0 +1,96 @@
+name: Kubernetes Kind Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: kind-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kind-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull backend image from GHCR
+        uses: docker/pull-action@v2
+        with:
+          image: ghcr.io/ola2524/taskboard-free:latest
+
+      - name: Build and load frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: frontend
+          args: |
+            VITE_API_URL=http://taskboard-backend.taskboard.svc.cluster.local:4000
+          tags: ghcr.io/ola2524/taskboard-free-frontend:latest
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: taskboard-kind
+          wait: 120s
+          config: |
+            kind: Config
+            apiVersion: kind.x-k8s.io/v1alpha4
+            nodes:
+              - role: control-plane
+
+      - name: Load images into kind
+        run: |
+          docker save ghcr.io/ola2524/taskboard-free:latest | kind load docker-image --name taskboard-kind -
+          docker save ghcr.io/ola2524/taskboard-free-frontend:latest | kind load docker-image --name taskboard-kind -
+
+      - name: Deploy Kubernetes manifests
+        run: |
+          kubectl kustomize k8s/overlays/dev | kubectl apply -f -
+
+      - name: Wait for backend to be ready
+        run: |
+          kubectl -n taskboard wait --for=condition=ready pod -l app=taskboard-backend --timeout=120s
+
+      - name: Wait for frontend to be ready
+        run: |
+          kubectl -n taskboard wait --for=condition=ready pod -l app=taskboard-frontend --timeout=60s
+
+      - name: Verify backend health endpoint
+        run: |
+          kubectl -n taskboard port-forward svc/taskboard-backend 4000:4000 &
+          sleep 3
+          curl -sf http://localhost:4000/health | grep -q '"status":"ok"'
+
+      - name: Verify frontend is serving
+        run: |
+          kubectl -n taskboard port-forward svc/taskboard-frontend 30080:80 &
+          sleep 3
+          curl -sf http://localhost:30080/ | grep -q '<div id="root">'
+
+      - name: Cleanup
+        if: always()
+        run: |
+          kind delete cluster --name taskboard-kind || true
