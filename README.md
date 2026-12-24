@@ -75,4 +75,16 @@ The `.github/workflows/deploy-vercel.yml` workflow requires four GitHub reposito
 - `VERCEL_TOKEN` — A Vercel API token with deploy permissions. Create one at https://vercel.com/account/tokens (scope: Project > Deploy).
 - `VITE_API_URL` — The public URL of your deployed backend API (e.g. `https://taskboard-api.vercel.app`). This is baked into the frontend build so the deployed app can reach the API.
 
+### GitHub Actions: Backend Vercel Deployment Secrets
+
+The `.github/workflows/deploy-backend-vercel.yml` workflow deploys the Express API to a separate Vercel project. It requires the following additional GitHub repository secrets (Settings > Secrets and variables > Actions):
+
+- `VERCEL_BACKEND_PROJECT_ID` — The Vercel project ID for the Taskboard **backend** API. Create a second Vercel project (import the same repo, set Root Directory to `backend`, Framework Preset to `@vercel/node`, Build Command to `npm run build:vercel`, Output Directory to `dist`). Find the Project ID in the Vercel dashboard: Project > Settings > General > Project ID.
+- `DATABASE_URL` — Your Neon Postgres connection string. Create a database at https://neon.tech, copy the connection string (it looks like `postgresql://user:[REDACTED_EMAIL]/taskboard?sslmode=require`), and add it as a secret.
+- `CORS_ORIGIN` — The public URL of your deployed frontend (e.g. `https://taskboard-frontend.vercel.app`). This allows the frontend to make cross-origin requests to the backend API.
+
+The existing `VERCEL_ORG_ID` and `VERCEL_TOKEN` secrets are shared between both workflows.
+
+Once all secrets are set, every push to `main` will deploy both the frontend and the backend to their respective Vercel projects.
+
 Once these secrets are set, every push to the `main` branch will automatically trigger a production deployment to Vercel.
