@@ -31,7 +31,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: taskboard-frontend:latest
+          image: ghcr.io/ola2524/taskboard-frontend:latest
           ports:
             - containerPort: 5173
               protocol: TCP

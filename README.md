@@ -72,3 +72,15 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Docker images (GHCR)
+
+On every push to `main`, the CI workflow builds and pushes two images to GitHub Container Registry:
+
+- `ghcr.io/ola2524/taskboard-backend:latest` (and a `sha-<commit>` tag)
+- `ghcr.io/ola2524/taskboard-frontend:latest` (and a `sha-<commit>` tag)
+
+No extra secret is required: the workflow uses the built-in `GITHUB_TOKEN` with `packages: write` permission. To pull an image locally:
+
+    docker login ghcr.io   # use a GitHub personal access token with `read:packages`
+    docker pull ghcr.io/ola2524/taskboard-backend:latest
