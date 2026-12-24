@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "main": "dist/server.js",
   "engines": {
     "node": ">=20"
   },
@@ -15,10 +16,12 @@
     "prisma:generate": "prisma generate",
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "vercel-build": "npm run build && npx prisma generate"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
+    "@vercel/node": "^44.0.0",
     "cors": "2.8.6",
     "express": "5.3.0"
   },
