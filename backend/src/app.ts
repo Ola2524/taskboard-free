@@ -34,7 +34,8 @@ export function createApp() {
       res.status(400).json({ error: "title is required" });
       return;
     }
-    const task = await prisma.task.create({ data: { title } });
+    const priority = typeof req.body?.priority === "string" && req.body.priority.trim() ? req.body.priority.trim() : "medium";
+    const task = await prisma.task.create({ data: { title, priority } });
     res.status(201).json(task);
   });
 
