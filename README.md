@@ -122,7 +122,7 @@ The backend Express API is deployed to Vercel as a serverless function via the w
 
 ## Deploying the Backend to AWS (ECS Fargate)
 
-The backend can be deployed to AWS using Terraform. The infrastructure includes:
+The backend can be deployed to AWS using **AWS CDK (TypeScript)**, defined in the `infra/` directory. The infrastructure includes:
 
 - **VPC** with two public subnets (no NAT gateway)
 - **ECR** repository for the backend Docker image
@@ -145,14 +145,14 @@ The backend can be deployed to AWS using Terraform. The infrastructure includes:
      --secret-id taskboard/database-url \
      --secret-string "postgresql://user:pass@host:5432/db"
    ```
-2. Initialize and apply Terraform:
+2. Deploy the CDK stack:
    ```bash
-   cd terraform
-   terraform init
-   terraform apply
+   cd infra
+   npm install
+   npx cdk deploy
    ```
 3. Push the backend image to ECR and update the ECS task definition to use the new image tag.
 
 ### CI/CD
 
-The `terraform-validate.yml` workflow runs `terraform fmt -check` and `terraform validate` on every push and pull request that touches the `terraform/` directory. It does **not** run `terraform plan` or `terraform apply`.
+The `cdk-synth.yml` workflow runs `npx cdk synth` on every push and pull request that touches the `infra/` directory. It does **not** run `cdk deploy` or `cdk diff`.

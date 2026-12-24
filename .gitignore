@@ -6,9 +6,9 @@ dist/
 .vercel
 coverage/
 
-# Terraform
-terraform/.terraform/
-terraform/*.tfstate
-terraform/*.tfstate.*
-terraform/*.tfvars
-terraform/terraform.tfvars
+# AWS CDK
+infra/cdk.out/
+infra/cdk.context.json
+infra/*.js
+!infra/jest.config.js
+infra/node_modules/
