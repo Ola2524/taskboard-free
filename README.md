@@ -90,3 +90,26 @@ The `deploy-backend-vercel.yml` workflow now includes a `migrate` job that runs 
 Once all secrets are set, every push to `main` will deploy both the frontend and the backend to their respective Vercel projects.
 
 Once these secrets are set, every push to the `main` branch will automatically trigger a production deployment to Vercel.
+
+## AWS Deployment (Terraform)
+
+The backend is deployed to AWS ECS Fargate via Terraform. The database is Neon (external); `DATABASE_URL` is stored in AWS Secrets Manager.
+
+### Prerequisites
+
+- Terraform >= 1.5
+- AWS CLI configured with credentials
+- An existing Neon Postgres connection string
+
+### Setup
+
+1. `cd terraform`
+2. `cp terraform.tfvars.example terraform.tfvars`
+3. Fill in `database_url` (Neon connection string), `cors_origin` (your Vercel frontend URL), and `ecr_image_uri` (after the first `terraform apply`, use the `ecr_repository_url` output plus `:latest`)
+4. `terraform init`
+5. `terraform plan`
+6. `terraform apply`
+7. Build and push the backend image to ECR: `docker build -t <ecr_repository_url>:latest --target backend . && docker push <ecr_repository_url>:latest`
+8. Re-apply Terraform with the updated `ecr_image_uri` so the ECS task definition points at the new image
+
+> The GitHub Actions workflow `terraform-validate.yml` runs `terraform fmt -check` and `terraform validate` on every PR that touches `terraform/`. It does NOT run `terraform plan` or `terraform apply`.
