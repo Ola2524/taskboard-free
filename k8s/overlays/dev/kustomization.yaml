@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: taskboard/backend
+    newName: taskboard/backend
+    newTag: kind
+  - name: taskboard/frontend
+    newName: taskboard/frontend
+    newTag: kind
+patches:
+  - path: frontend-service-patch.yaml
