@@ -65,3 +65,14 @@ The frontend has no test script.
 5. Under "Environment Variables", add `VITE_API_URL` set to the public URL of your deployed backend API (the Express server in `backend/`). This is required so the deployed frontend can reach the API.
 6. Click "Deploy". Vercel will install dependencies, run the build, and serve the static `dist/` output.
 7. On every push to the `main` branch, Vercel automatically redeploys.
+
+## GitHub Actions: Vercel Deployment Secrets
+
+The `.github/workflows/deploy-vercel.yml` workflow requires four GitHub repository secrets to be set in the GitHub repo settings (Settings > Secrets and variables > Actions):
+
+- `VERCEL_ORG_ID` — Your Vercel organization ID. Find it in the Vercel dashboard: Settings > Team > Organization ID (or the URL of your team page).
+- `VERCEL_PROJECT_ID` — The Vercel project ID for the Taskboard frontend. Find it in the Vercel dashboard: Project > Settings > General > Project ID.
+- `VERCEL_TOKEN` — A Vercel API token with deploy permissions. Create one at https://vercel.com/account/tokens (scope: Project > Deploy).
+- `VITE_API_URL` — The public URL of your deployed backend API (e.g. `https://taskboard-api.vercel.app`). This is baked into the frontend build so the deployed app can reach the API.
+
+Once these secrets are set, every push to the `main` branch will automatically trigger a production deployment to Vercel.
