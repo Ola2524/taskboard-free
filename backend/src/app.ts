@@ -34,7 +34,8 @@ export function createApp() {
       res.status(400).json({ error: "title is required" });
       return;
     }
-    const task = await prisma.task.create({ data: { title } });
+    const priority = typeof req.body?.priority === "string" && req.body.priority.trim() ? req.body.priority.trim() : "medium";
+    const task = await prisma.task.create({ data: { title, priority } });
     res.status(201).json(task);
   });
 
@@ -44,9 +45,12 @@ export function createApp() {
       res.status(400).json({ error: "invalid id" });
       return;
     }
-    const done = Boolean(req.body?.done);
+    const priority = typeof req.body?.priority === "string" && req.body.priority.trim() ? req.body.priority.trim() : undefined;
+    const data: { done?: boolean; priority?: string } = {};
+    if (req.body?.done !== undefined) data.done = Boolean(req.body.done);
+    if (priority) data.priority = priority;
     try {
-      const task = await prisma.task.update({ where: { id }, data: { done } });
+      const task = await prisma.task.update({ where: { id }, data });
       res.json(task);
     } catch {
       res.status(404).json({ error: "task not found" });

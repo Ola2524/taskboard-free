@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: taskboard/backend
+    newName: ghcr.io/Ola2524/taskboard-backend
+    newTag: latest
+  - name: taskboard/frontend
+    newName: ghcr.io/Ola2524/taskboard-frontend
+    newTag: latest
+patches:
+  - path: frontend-service-patch.yaml

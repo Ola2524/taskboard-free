@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskboard-frontend
+  namespace: taskboard
+spec:
+  type: LoadBalancer
