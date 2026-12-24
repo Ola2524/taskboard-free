@@ -94,3 +94,28 @@ Add the following secrets in your GitHub repository under **Settings → Secrets
 - On every push or pull request to `main`, the workflow installs frontend dependencies, runs lint, typecheck, and build, then deploys to Vercel using the `amondnet/vercel-action`.
 - The `VITE_API_URL` secret is injected as a build-time environment variable so the frontend bundle calls the correct backend URL in production.
 - The `vercel.json` at the repo root configures Vercel to use Vite as the framework, build from the `frontend/` directory, and serve the `dist/` output with SPA fallback routing.
+
+### Deploying the Backend API to Vercel
+
+The backend Express API is deployed to Vercel as a serverless function via the workflow in `.github/workflows/deploy-backend-vercel.yml`.
+
+#### Prerequisites
+
+1. Create a **separate** Vercel project for the backend. Set the **Root Directory** to `backend` (or rely on `backend/vercel.json`).
+2. Note the **Vercel Project ID** and **Organization ID** for this backend project.
+3. Provision a PostgreSQL database (e.g. Neon, Supabase, or Vercel Postgres) and note its connection string.
+
+#### Required GitHub Secrets (backend-specific)
+
+| Secret Name                    | Description                                                        |
+|--------------------------------|--------------------------------------------------------------------|
+| `VERCEL_BACKEND_PROJECT_ID`    | The Vercel project ID for the backend deployment                   |
+| `DATABASE_URL`                 | PostgreSQL connection string for the backend (e.g. `postgresql://user:pass@host:5432/db`) |
+
+> **Note:** `VERCEL_TOKEN` and `VERCEL_ORG_ID` are shared with the frontend deployment and do not need to be re-added.
+
+#### How it works
+
+- On every push or pull request to `main`, the workflow installs backend dependencies, generates the Prisma client, runs lint, typecheck, and build, then deploys to Vercel using the `amondnet/vercel-action`.
+- The `backend/vercel.json` configures Vercel to use the `@vercel/node` builder for the `api/index.ts` entry point and route all requests to it.
+- The `DATABASE_URL` secret is injected as an environment variable so the Prisma client can connect to the database at runtime.
