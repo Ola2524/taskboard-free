@@ -16,6 +16,7 @@ spec:
       containers:
         - name: backend
           image: taskboard-backend:latest
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 4000
           env:

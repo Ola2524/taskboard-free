@@ -1,0 +1,56 @@
+---
+name: k8s-kind
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  kind-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Set up kind
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: taskboard-kind
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: latest
+      - name: Build and load images
+        run: |
+          docker build -t taskboard-backend:latest --target backend .
+          docker build -t taskboard-frontend:latest --target frontend --build-arg VITE_API_URL=http://localhost:4000 .
+          kind load docker-image taskboard-backend:latest --name taskboard-kind
+          kind load docker-image taskboard-frontend:latest --name taskboard-kind
+      - name: Apply manifests
+        run: |
+          kubectl apply -k k8s/base
+          kubectl -n taskboard wait --for=condition=ready pod -l app=postgres --timeout=120s
+          kubectl -n taskboard wait --for=condition=ready pod -l app=backend --timeout=120s
+          kubectl -n taskboard wait --for=condition=ready pod -l app=frontend --timeout=60s
+      - name: Verify stack
+        run: |
+          kubectl -n taskboard port-forward svc/backend 4000:4000 &
+          PF1=$!
+          kubectl -n taskboard port-forward svc/frontend 8080:80 &
+          PF2=$!
+          sleep 5
+          curl -fsS http://localhost:4000/health
+          curl -fsS http://localhost:4000/health/db
+          curl -fsS http://localhost:8080 | grep -qi taskboard
+          kill $PF1 $PF2 2>/dev/null || true
+      - name: Teardown
+        if: always()
+        run: |
+          kubectl delete -k k8s/base --ignore-not-found || true
+          kind delete cluster --name taskboard-kind || true
