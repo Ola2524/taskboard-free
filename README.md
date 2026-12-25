@@ -87,19 +87,18 @@ The following environment variables must be configured:
 
 The Vercel backend project's Root Directory must be set to `backend` in the Vercel dashboard so that `vercel.json` and the build output resolve correctly.
 
-## AWS Deployment (Terraform)
+## AWS Deployment (AWS CDK)
 
-The `terraform/` directory contains Terraform configuration to deploy the backend
+The `cdk/` directory contains AWS CDK TypeScript code to deploy the backend
 to AWS ECS Fargate with an ALB. The database remains on Neon; the connection
 string is stored in AWS Secrets Manager and injected into the container at runtime.
 
 ### Prerequisites
 
 - AWS CLI configured (`aws configure`) with permissions for EC2, ECS, ECR,
-  ELB, IAM, and Secrets Manager.
-- Terraform >= 1.5.0 installed.
-- A Neon PostgreSQL connection string (the `DATABASE_URL` value).
-- The backend Docker image pushed to ECR.
+  ELB, IAM, Secrets Manager, and CloudWatch Logs.
+- Node.js >= 20 and npm installed.
+- A Neon PostgreSQL connection string.
 
 ### Push the backend image to ECR
 
@@ -109,28 +108,24 @@ docker build --target backend-runtime -t <account>.dkr.ecr.<region>.amazonaws.co
 docker push <account>.dkr.ecr.<region>.amazonaws.com/taskboard-backend:latest
 ```
 
-### Apply
+### Deploy
 
 ```bash
-cd terraform
-cp terraform.tfvars.example terraform.tfvars
-# Edit terraform.tfvars: set neon_database_url and cors_origin
-terraform init
-terraform plan
-terraform apply
+cd cdk
+npm install
+npx cdk bootstrap
+npx cdk deploy --context project=taskboard --context environment=prod --context vpcCidr=10.0.0.0/16 --context publicSubnetCidrs='["10.0.1.0/24","10.0.2.0/24"]' --context containerPort=4000 --context taskCpu=256 --context taskMemory=512 --context taskCount=1 --context ecrImageTag=latest --context corsOrigin=* --context neonDatabaseUrl="postgresql://USER:PASS@ep-xxx-pooler.us-east-2.aws.neon.tech/taskboard?sslmode=require"
 ```
 
 ### Outputs
 
-After `terraform apply`, note the following outputs:
-- `ecr_repository_url` — the ECR repository URL for the backend image.
-- `database_secret_arn` — the ARN of the Secrets Manager secret (sensitive).
-- `vpc_id` — the VPC ID.
-- `public_subnet_ids` — the public subnet IDs.
+After `npx cdk deploy`, note the following outputs:
+- `ecrRepositoryUrl` — the ECR repository URL for the backend image.
+- `databaseSecretArn` — the ARN of the Secrets Manager secret (sensitive).
+- `vpcId` — the VPC ID.
+- `publicSubnetIds` — the public subnet IDs.
 
 ### CI/CD
 
-The `terraform-validate.yml` workflow runs `terraform fmt -check` and
-`terraform validate` on every push/PR that touches `terraform/`. It does
-not run `plan` or `apply`.
-
+The `terraform-validate.yml` workflow (named "CDK Validate") runs `npx cdk synth`
+on every push/PR that touches `cdk/`. It does not deploy.

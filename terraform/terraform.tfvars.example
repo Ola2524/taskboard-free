@@ -1,5 +1,0 @@
-aws_region        = "us-east-1"
-project           = "taskboard"
-environment       = "prod"
-neon_database_url = "postgresql://USER:PASS@ep-xxx-pooler.us-east-2.aws.neon.tech/taskboard?sslmode=require"
-cors_origin       = "https://your-frontend.example.com"

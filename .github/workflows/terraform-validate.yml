@@ -1,35 +1,31 @@
-name: Terraform Validate
+name: CDK Validate
 
 on:
   push:
     branches: [main]
     paths:
-      - "terraform/**"
+      - "cdk/**"
   pull_request:
     paths:
-      - "terraform/**"
+      - "cdk/**"
 
 jobs:
-  terraform-validate:
-    name: Terraform fmt + validate
+  cdk-validate:
+    name: CDK synth
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          terraform_version: "1.9.8"
+          node-version: 20
+          cache: npm
+          cache-dependency-path: cdk/package-lock.json
 
-      - name: Terraform Init
-        run: terraform init -backend=false
+      - name: Install dependencies
+        run: npm ci --prefix cdk
 
-      - name: Terraform Fmt Check
-        run: terraform fmt -check -recursive
-
-      - name: Terraform Validate
-        run: terraform validate
+      - name: CDK Synth
+        run: npx cdk synth --quiet --context project=taskboard --context environment=prod --context vpcCidr=10.0.0.0/16 --context publicSubnetCidrs='["10.0.1.0/24","10.0.2.0/24"]' --context containerPort=4000 --context taskCpu=256 --context taskMemory=512 --context taskCount=1 --context ecrImageTag=latest --context corsOrigin=*
