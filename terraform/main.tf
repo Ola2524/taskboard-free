@@ -28,24 +28,6 @@ data "aws_vpc" "default" {
 
 data "aws_caller_identity" "current" {}
 
-resource "aws_secretsmanager_secret" "database_url" {
-  name = "taskboard-database-url"
-
-  tags = {
-    Name = "taskboard-database-url"
-  }
-}
-
-resource "aws_secretsmanager_secret_version" "database_url" {
-  secret_id     = aws_secretsmanager_secret.database_url.id
-  secret_string = var.database_url
-}
-
-resource "aws_cloudwatch_log_group" "taskboard" {
-  name              = "/ecs/taskboard-backend"
-  retention_in_days = 14
-}
-
 data "aws_subnets" "public" {
   filter {
     name   = "vpc-id"
