@@ -69,3 +69,19 @@ The React frontend is deployed to Vercel automatically on every push to `main` v
 > `VITE_API_URL` must also be set as a GitHub Actions secret — it is the build-time API base URL baked into the frontend bundle.
 
 > The backend is NOT deployed by this workflow; it is deployed separately (e.g. via the existing Dockerfile / docker-compose setup).
+
+## Deploying the backend to Vercel
+
+The Express backend API is deployed to Vercel automatically on every push to `main` via the `deploy-backend-vercel.yml` GitHub Actions workflow.
+
+| Secret | Purpose |
+|---|---|
+| `VERCEL_TOKEN` | Vercel API token with deploy permissions for the backend project. |
+| `VERCEL_ORG_ID` | The Vercel organization ID that owns the backend project. |
+| `VERCEL_BACKEND_PROJECT_ID` | The Vercel project ID for the backend. |
+| `DATABASE_URL` | PostgreSQL connection string accessible from Vercel (e.g. Neon, Supabase, or RDS). |
+| `FRONTEND_URL` | The deployed frontend URL (the website that calls the API), used as the `CORS_ORIGIN` for the backend. |
+
+> The backend is deployed as a Vercel serverless function. The `vercel.json` in `backend/` configures the build and routing. Prisma migrations run in a separate `migrate` job before the deploy job.
+
+> The Vercel project for the backend must have its Root Directory set to `backend` in the Vercel dashboard.
