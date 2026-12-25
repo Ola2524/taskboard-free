@@ -1,0 +1,16 @@
+# Example values for terraform.tfvars — copy to terraform.tfvars and adjust.
+# Never commit real secrets or connection strings.
+
+# aws_region           = "us-east-1"
+# project_name         = "taskboard"
+# environment          = "dev"
+# vpc_cidr             = "10.0.0.0/16"
+# public_subnet_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
+# container_port       = 4000
+# desired_count        = 1
+# task_cpu             = 256
+# task_memory          = 512
+# ecr_image_tag        = "latest"
+# secret_name          = "taskboard/backend-env"
+# allowed_cidr_blocks  = ["0.0.0.0/0"]
+# database_url         = "postgresql://user:password@host:5432/dbname"
