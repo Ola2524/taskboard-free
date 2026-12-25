@@ -1,0 +1,4 @@
+{
+  "aws:cdk-bootstrap-version": "12",
+  "@aws-cdk/core:bootstrapQualifier": "default"
+}

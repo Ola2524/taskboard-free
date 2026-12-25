@@ -1,0 +1,76 @@
+---
+name: Kubernetes (kind)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  kind-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: taskboard-kind
+
+      - name: Build and load backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: backend-runtime
+          tags: taskboard-backend:kind-test
+          load: true
+
+      - name: Load backend image into kind
+        run: kind load docker-image taskboard-backend:kind-test --name taskboard-kind
+
+      - name: Build and load frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: frontend-runtime
+          build-args: |
+            TARGETSTAGE=frontend-runtime
+            VITE_API_URL=http://taskboard-backend:4000
+          tags: taskboard-frontend:kind-test
+          load: true
+
+      - name: Load frontend image into kind
+        run: kind load docker-image taskboard-frontend:kind-test --name taskboard-kind
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.30.0
+
+      - name: Apply manifests
+        run: kubectl apply -k k8s/overlays/dev/
+
+      - name: Wait for PostgreSQL
+        run: kubectl -n taskboard rollout status statefulset/taskboard-db --timeout=120s
+
+      - name: Wait for backend
+        run: kubectl -n taskboard rollout status deployment/taskboard-backend --timeout=120s
+
+      - name: Wait for frontend
+        run: kubectl -n taskboard rollout status deployment/taskboard-frontend --timeout=60s
+
+      - name: Verify backend health
+        run: kubectl -n taskboard exec deploy/taskboard-backend -- wget -qO- http://127.0.0.1:4000/health
+
+      - name: Verify backend DB health
+        run: kubectl -n taskboard exec deploy/taskboard-backend -- wget -qO- http://127.0.0.1:4000/health/db
+
+      - name: Verify frontend responds
+        run: kubectl -n taskboard exec deploy/taskboard-frontend -- wget -qO- http://127.0.0.1:80/ | head -c 100
+
+      - name: Print pod status
+        run: kubectl -n taskboard get pods -o wide

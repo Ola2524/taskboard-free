@@ -1,0 +1,19 @@
+{
+  "app": "npx ts-node --prefer-ts-exts bin/taskboard.ts",
+  "context": {
+    "@aws-cdk/aws-ecs-parse-iam": false,
+    "project": "taskboard",
+    "envName": "prod",
+    "vpcCidr": "10.0.0.0/16",
+    "publicSubnetCidrs": ["10.0.1.0/24", "10.0.2.0/24"],
+    "containerPort": 4000,
+    "taskCpu": 256,
+    "taskMemory": 512,
+    "taskCount": 1,
+    "ecrImageTag": "latest",
+    "corsOrigin": "*"
+  },
+  "exclude": [
+    "node_modules"
+  ]
+}
