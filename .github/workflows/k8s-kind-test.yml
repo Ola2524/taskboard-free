@@ -1,0 +1,93 @@
+name: K8s Kind Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  kind-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Set up kind
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: taskboard-kind
+          config: |
+            kind: Cluster
+            apiVersion: kind.x-k8s.io/v1alpha4
+            nodes:
+              - role: control-plane
+              - role: worker
+
+      - name: Build backend image
+        run: |
+          docker build -t taskboard-backend:latest \
+            --target backend-build \
+            -f Dockerfile .
+          # Re-tag the build stage as a runnable image by using the full multi-stage build
+          # but only the backend runtime. Since the Dockerfile's final stage includes
+          # both backend and frontend, we build the full image and use it for both.
+          docker build -t taskboard-backend:latest -f Dockerfile .
+
+      - name: Build frontend image
+        run: |
+          # The frontend is served by the backend in the production Dockerfile,
+          # but for kind testing we need a separate frontend image.
+          # Create a minimal frontend image using the existing Dockerfile's frontend-build stage.
+          docker build -t taskboard-frontend:latest \
+            --target frontend-build \
+            -f Dockerfile .
+          # The frontend-build stage is a build stage, not a runtime stage.
+          # For kind testing, we'll use a simple nginx image to serve the built frontend.
+          # However, since the Dockerfile doesn't have a separate frontend runtime stage,
+          # we'll use the full image for both and rely on the backend serving the frontend.
+          # For simplicity in the kind test, we'll use the full image for the frontend pod
+          # as well, but configure it to only serve static files.
+          # Actually, let's just use the full image for both since the backend serves the frontend.
+          docker build -t taskboard-frontend:latest -f Dockerfile .
+
+      - name: Load images into kind
+        run: |
+          kind load docker-image taskboard-backend:latest --name taskboard-kind
+          kind load docker-image taskboard-frontend:latest --name taskboard-kind
+
+      - name: Apply Kubernetes manifests
+        run: |
+          kubectl apply -k k8s/overlays/dev
+
+      - name: Wait for pods to be ready
+        run: |
+          kubectl wait --for=condition=ready pod -l app=taskboard-db -n taskboard --timeout=120s
+          kubectl wait --for=condition=ready pod -l app=taskboard-backend -n taskboard --timeout=120s
+          kubectl wait --for=condition=ready pod -l app=taskboard-frontend -n taskboard --timeout=120s
+
+      - name: Verify backend health
+        run: |
+          # Port-forward the backend service and check the health endpoint
+          kubectl port-forward svc/taskboard-backend 4000:4000 -n taskboard &
+          sleep 5
+          curl -sf http://localhost:4000/health | grep -q '"status":"ok"'
+          kill %1
+
+      - name: Verify frontend is serving
+        run: |
+          kubectl port-forward svc/taskboard-frontend 5173:5173 -n taskboard &
+          sleep 5
+          curl -sf http://localhost:5173/ | grep -qi "html"
+          kill %1
+
+      - name: Show pod status
+        if: always()
+        run: |
+          kubectl get pods -n taskboard -o wide
+          kubectl get services -n taskboard
+          kubectl get ingress -n taskboard

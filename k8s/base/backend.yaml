@@ -16,6 +16,7 @@ spec:
       containers:
         - name: backend
           image: taskboard-backend:latest
+          imagePullPolicy: IfNotPresent
           env:
             - name: DATABASE_URL
               valueFrom:
