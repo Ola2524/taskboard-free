@@ -55,3 +55,52 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Deploying the backend to Vercel
+
+The `.github/workflows/deploy-backend.yml` workflow deploys the Express backend
+to Vercel on every push to `main`. Before the first deploy, set these GitHub
+Actions secrets in the repository settings:
+
+| Secret | Purpose |
+| --- | --- |
+| `VERCEL_TOKEN` | Vercel API token (shared with the frontend deploy). |
+| `VERCEL_ORG_ID` | Vercel organization ID (shared with the frontend deploy). |
+| `VERCEL_BACKEND_PROJECT_ID` | Vercel project ID for the **backend** project. |
+| `DATABASE_URL` | PostgreSQL connection string for the production database. |
+| `CORS_ORIGIN` | Comma-separated list of allowed origins (the deployed frontend URL). |
+
+The Vercel backend project must have its **Root Directory** set to `backend`
+so the Vercel CLI (run from the repository root) finds `backend/vercel.json`.
+
+## AWS Deployment (Terraform)
+
+The backend is also deployed to AWS ECS Fargate via Terraform. The
+infrastructure lives in `terraform/` and includes a VPC with public subnets,
+an Application Load Balancer, an ECR repository, an ECS Fargate service
+(1 task), and an AWS Secrets Manager secret holding `DATABASE_URL` for a
+Neon Postgres database.
+
+### Prerequisites
+
+- AWS CLI configured with credentials for your account
+- Terraform >= 1.5
+- A Neon `DATABASE_URL` connection string
+
+### Usage
+
+```bash
+cd terraform
+terraform init
+terraform apply -var "database_url=postgresql://user:pass@neon-host/db"
+```
+
+CI runs `terraform fmt -check` and `terraform validate` on every push/PR.
+No automatic apply.
+
+### Outputs
+
+- ALB URL
+- ECR repository URL
+- ECS service name
+- Secret ARN

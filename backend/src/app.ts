@@ -55,3 +55,6 @@ export function createApp() {
 
   return app;
 }
+
+// Vercel entry point: default-export the app so Vercel can serve it.
+export default createApp();
