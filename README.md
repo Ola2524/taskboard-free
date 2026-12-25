@@ -67,3 +67,23 @@ The following environment variable must be set in the Vercel dashboard (Project 
 The GitHub repository secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` (already present in the repo's secret list) are used by the deploy workflow to authenticate with Vercel and target the correct Vercel project.
 
 Only the frontend is deployed to Vercel by this workflow; the backend is deployed separately.
+
+## Deploying the Backend to Vercel
+
+The backend API is deployed to Vercel as a serverless function automatically via the GitHub Action in `.github/workflows/deploy-backend-vercel.yml`, which runs on pushes to `main`.
+
+The following environment variables must be configured:
+
+**Vercel dashboard** (Project Settings → Environment Variables) for the backend project:
+- `DATABASE_URL` — the Neon PostgreSQL connection string (e.g. `postgresql://user:pass@host:5432/dbname?sslmode=require`). This is also passed as a build-time environment variable so Prisma migrations run during the Vercel build.
+- `CORS_ORIGIN` — the public URL of the deployed frontend (e.g. `https://<frontend>.vercel.app`). This is set automatically from the `VITE_API_URL` secret during the deploy.
+
+**GitHub repository secrets** (already present in the repo's secret list):
+- `VERCEL_TOKEN` — Vercel API token for authentication.
+- `VERCEL_ORG_ID` — Vercel organization ID.
+- `VERCEL_BACKEND_PROJECT_ID` — Vercel project ID for the backend.
+- `DATABASE_URL` — Neon PostgreSQL connection string.
+- `VITE_API_URL` — the public URL of the deployed frontend (used to set `CORS_ORIGIN` on the backend).
+
+The Vercel backend project's Root Directory must be set to `backend` in the Vercel dashboard so that `vercel.json` and the build output resolve correctly.
+
