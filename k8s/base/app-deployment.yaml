@@ -15,10 +15,28 @@ spec:
       labels:
         app: taskboard-app
     spec:
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1001
       containers:
         - name: app
           image: taskboard:latest
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           ports:
             - containerPort: 3000
               protocol: TCP
