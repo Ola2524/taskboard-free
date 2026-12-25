@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+**/dist
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+docker-compose.yml
+Dockerfile
+.dockerignore
+coverage
+.vercel
+backend/vercel.json
+k8s/
