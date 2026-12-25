@@ -12,3 +12,4 @@ Dockerfile
 coverage
 .vercel
 backend/vercel.json
+k8s/

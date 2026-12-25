@@ -18,7 +18,7 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/cont
 kubectl -n ingress-nginx wait --for=condition=ready pod --all --timeout=120s
 
 # 4. Apply app manifests
-kubectl apply -f k8s/namespace.yaml -f k8s/postgres.yaml -f k8s/backend.yaml -f k8s/frontend.yaml -f k8s/ingress.yaml
+kubectl apply -f k8s/namespace.yaml -f k8s/postgres.yaml -f k8s/postgres-statefulset.yaml -f k8s/postgres-service.yaml -f k8s/backend.yaml -f k8s/backend-service.yaml -f k8s/frontend.yaml -f k8s/frontend-service.yaml -f k8s/ingress.yaml
 kubectl -n "$NAMESPACE" wait --for=condition=ready pod --all --timeout=180s
 
 # 5. Show pods
