@@ -13,6 +13,7 @@ variable "github_repository" {
 
 variable "cors_origin" {
   type        = string
+  default     = "https://taskboard.vercel.app"
   description = "Allowed CORS origin for the backend"
 }
 
