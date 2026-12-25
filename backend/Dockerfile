@@ -13,6 +13,7 @@ RUN npm run build
 
 # ---- Runtime stage ----
 FROM node:22-alpine
+LABEL maintainer="taskboard" version="1.0.0"
 RUN apk add --no-cache openssl
 ENV NODE_ENV=production
 WORKDIR /app
