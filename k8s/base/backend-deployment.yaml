@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: taskboard-backend:latest
+          image: ghcr.io/ola2524/taskboard-backend:latest
           ports:
             - containerPort: 4000
           envFrom:
