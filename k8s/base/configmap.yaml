@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskboard-config
+  namespace: taskboard
+data:
+  POSTGRES_USER: taskboard
+  POSTGRES_DB: taskboard
+  PORT: "4000"
+  CORS_ORIGIN: "http://localhost:5173"
