@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - secret.yaml
+  - ghcr-pull-secret.yaml
   - postgres.yaml
   - backend.yaml
   - frontend.yaml

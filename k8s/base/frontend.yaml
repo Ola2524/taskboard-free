@@ -13,10 +13,12 @@ spec:
       labels:
         app: taskboard-frontend
     spec:
+      imagePullSecrets:
+        - name: ghcr-pull-secret
       containers:
         - name: frontend
           image: taskboard-frontend:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           ports:
             - containerPort: 5173
           readinessProbe:

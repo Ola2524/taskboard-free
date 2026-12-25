@@ -62,7 +62,7 @@ jobs:
 
       - name: Apply Kubernetes manifests
         run: |
-          kubectl apply -k k8s/overlays/dev
+          kubectl apply -k k8s/overlays/kind
 
       - name: Wait for pods to be ready
         run: |

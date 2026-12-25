@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: taskboard
+resources:
+  - ../../base
+# kind loads images built locally into the cluster (kind load docker-image),
+# so no registry pull is needed: keep the base image names/tags as-is and
+# never pull from a registry.
+patches:
+  - target:
+      kind: Deployment
+      name: taskboard-backend
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+      - op: remove
+        path: /spec/template/spec/imagePullSecrets
+  - target:
+      kind: Deployment
+      name: taskboard-frontend
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+      - op: remove
+        path: /spec/template/spec/imagePullSecrets
