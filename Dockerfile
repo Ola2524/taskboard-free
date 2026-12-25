@@ -48,6 +48,22 @@ server {
     }
 }
 EOF
+RUN cat > /etc/nginx/nginx.conf <<'EOF'
+worker_processes 2;
+error_log /var/log/nginx/error.log warn;
+pid /var/run/nginx.pid;
+events {
+    worker_connections 1024;
+}
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+    sendfile on;
+    keepalive_timeout 65;
+    include /etc/nginx/conf.d/*.conf;
+}
+EOF
 EXPOSE 80
 
 # ---------- Final stage selector ----------

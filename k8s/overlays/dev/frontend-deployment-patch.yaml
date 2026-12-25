@@ -7,5 +7,5 @@ spec:
   template:
     spec:
       containers:
-        - name: taskboard-frontend
+        - name: frontend
           image: taskboard-frontend:kind-test
