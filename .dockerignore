@@ -11,3 +11,4 @@ Dockerfile
 .dockerignore
 coverage
 .vercel
+backend/vercel.json
