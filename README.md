@@ -72,3 +72,35 @@ Actions secrets in the repository settings:
 
 The Vercel backend project must have its **Root Directory** set to `backend`
 so the Vercel CLI (run from the repository root) finds `backend/vercel.json`.
+
+## AWS Deployment (Terraform)
+
+The backend is also deployed to AWS ECS Fargate via Terraform. The
+infrastructure lives in `terraform/` and includes a VPC with public subnets,
+an Application Load Balancer, an ECR repository, an ECS Fargate service
+(1 task), and an AWS Secrets Manager secret holding `DATABASE_URL` for a
+Neon Postgres database.
+
+### Prerequisites
+
+- AWS CLI configured with credentials for your account
+- Terraform >= 1.5
+- A Neon `DATABASE_URL` connection string
+
+### Usage
+
+```bash
+cd terraform
+terraform init
+terraform apply -var "database_url=postgresql://user:pass@neon-host/db"
+```
+
+CI runs `terraform fmt -check` and `terraform validate` on every push/PR.
+No automatic apply.
+
+### Outputs
+
+- ALB URL
+- ECR repository URL
+- ECS service name
+- Secret ARN
