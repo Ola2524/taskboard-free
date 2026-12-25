@@ -2,6 +2,7 @@
 FROM node:20-alpine AS backend-builder
 WORKDIR /app
 COPY backend/package.json backend/package-lock.json ./
+COPY backend/prisma ./prisma
 RUN npm ci
 COPY backend/ .
 RUN npm run prisma:generate && npm run build

@@ -85,3 +85,21 @@ The Express backend API is deployed to Vercel automatically on every push to `ma
 > The backend is deployed as a Vercel serverless function. The `vercel.json` in `backend/` configures the build and routing. Prisma migrations run in a separate `migrate` job before the deploy job.
 
 > The Vercel project for the backend must have its Root Directory set to `backend` in the Vercel dashboard.
+
+## Container Registry (GHCR)
+
+The Docker image is automatically built and pushed to [GitHub Container Registry](https://ghcr.io) on every push to `main`.
+
+- **Image name:** `ghcr.io/<owner>/<repo>`
+- **Tags:** `latest` and `sha-<short-commit-sha>`
+- **Trigger:** `push` to `main` branch
+- **Permissions:** The workflow uses the built-in `GITHUB_TOKEN` with `packages: write` permission. No additional secrets are required.
+
+To pull the image locally:
+
+```bash
+docker login ghcr.io
+docker pull ghcr.io/<owner>/<repo>:latest
+```
+
+The Kubernetes manifests in `k8s/` reference `taskboard:latest` by default. For production deployments, update the image reference to the full GHCR path using `kustomize`'s `images` transformer or a strategic merge patch.
