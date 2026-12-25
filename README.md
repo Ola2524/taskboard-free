@@ -46,6 +46,27 @@ The frontend has no test script.
 | `CORS_ORIGIN` | backend | Comma-separated origins allowed to call the API |
 | `VITE_API_URL` | frontend (build time) | Base URL of the API |
 
+## Deploying the Backend to Vercel
+
+The backend is deployed to Vercel via GitHub Actions on every push to `main`.
+
+### Required GitHub Secrets
+
+| Secret | Description |
+|---|---|
+| `VERCEL_TOKEN` | Vercel deployment token (Vercel Dashboard > Account Settings > Tokens) |
+| `VERCEL_ORG_ID` | Your Vercel organization ID (Vercel Dashboard > Account Settings > Organization) |
+| `VERCEL_BACKEND_PROJECT_ID` | The project ID of the Vercel project for the backend (Vercel Dashboard > Project > Settings > General) |
+
+### Setup
+
+1. Create a new project in Vercel (or use an existing one) pointing to this repository.
+2. Set the **Root Directory** to `backend`.
+3. Set the **Build Command** to `npm run vercel-build`.
+4. Set the **Output Directory** to `dist`.
+5. Add the three secrets above to your GitHub repository under **Settings > Secrets and variables > Actions**.
+6. Push to `main` to trigger the deployment.
+
 ## API
 
 | Method | Path | Notes |
