@@ -87,3 +87,50 @@ The following environment variables must be configured:
 
 The Vercel backend project's Root Directory must be set to `backend` in the Vercel dashboard so that `vercel.json` and the build output resolve correctly.
 
+## AWS Deployment (Terraform)
+
+The `terraform/` directory contains Terraform configuration to deploy the backend
+to AWS ECS Fargate with an ALB. The database remains on Neon; the connection
+string is stored in AWS Secrets Manager and injected into the container at runtime.
+
+### Prerequisites
+
+- AWS CLI configured (`aws configure`) with permissions for EC2, ECS, ECR,
+  ELB, IAM, and Secrets Manager.
+- Terraform >= 1.5.0 installed.
+- A Neon PostgreSQL connection string (the `DATABASE_URL` value).
+- The backend Docker image pushed to ECR.
+
+### Push the backend image to ECR
+
+```bash
+aws ecr get-login-password | docker login --username AWS --password-stdin <account>.dkr.ecr.<region>.amazonaws.com
+docker build --target backend-runtime -t <account>.dkr.ecr.<region>.amazonaws.com/taskboard-backend:latest .
+docker push <account>.dkr.ecr.<region>.amazonaws.com/taskboard-backend:latest
+```
+
+### Apply
+
+```bash
+cd terraform
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars: set neon_database_url and cors_origin
+terraform init
+terraform plan
+terraform apply
+```
+
+### Outputs
+
+After `terraform apply`, note the following outputs:
+- `ecr_repository_url` — the ECR repository URL for the backend image.
+- `database_secret_arn` — the ARN of the Secrets Manager secret (sensitive).
+- `vpc_id` — the VPC ID.
+- `public_subnet_ids` — the public subnet IDs.
+
+### CI/CD
+
+The `terraform-validate.yml` workflow runs `terraform fmt -check` and
+`terraform validate` on every push/PR that touches `terraform/`. It does
+not run `plan` or `apply`.
+
