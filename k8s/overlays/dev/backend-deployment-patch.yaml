@@ -1,0 +1,11 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskboard-backend
+  namespace: taskboard
+spec:
+  template:
+    spec:
+      containers:
+        - name: taskboard-backend
+          image: taskboard-backend:kind-test
