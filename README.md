@@ -55,3 +55,20 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Deploying the backend to Vercel
+
+The `.github/workflows/deploy-backend.yml` workflow deploys the Express backend
+to Vercel on every push to `main`. Before the first deploy, set these GitHub
+Actions secrets in the repository settings:
+
+| Secret | Purpose |
+| --- | --- |
+| `VERCEL_TOKEN` | Vercel API token (shared with the frontend deploy). |
+| `VERCEL_ORG_ID` | Vercel organization ID (shared with the frontend deploy). |
+| `VERCEL_BACKEND_PROJECT_ID` | Vercel project ID for the **backend** project. |
+| `DATABASE_URL` | PostgreSQL connection string for the production database. |
+| `CORS_ORIGIN` | Comma-separated list of allowed origins (the deployed frontend URL). |
+
+The Vercel backend project must have its **Root Directory** set to `backend`
+so the Vercel CLI (run from the repository root) finds `backend/vercel.json`.
