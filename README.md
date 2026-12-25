@@ -55,3 +55,15 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Deploying the Frontend to Vercel
+
+The frontend is deployed to Vercel automatically via the GitHub Action in `.github/workflows/deploy-vercel.yml`, which runs on pushes to `main`.
+
+The following environment variable must be set in the Vercel dashboard (Project Settings → Environment Variables) for the frontend project:
+
+- `VITE_API_URL` — the public URL of the deployed backend API (e.g. `https://<backend>.vercel.app` or the backend's production URL). This is baked into the frontend at build time.
+
+The GitHub repository secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` (already present in the repo's secret list) are used by the deploy workflow to authenticate with Vercel and target the correct Vercel project.
+
+Only the frontend is deployed to Vercel by this workflow; the backend is deployed separately.
