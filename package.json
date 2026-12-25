@@ -1,0 +1,11 @@
+{
+  "name": "taskboard-free",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "npm run lint --prefix backend",
+    "typecheck": "npm run typecheck --prefix backend",
+    "test": "npm test --prefix backend",
+    "build": "npm run build --prefix backend"
+  }
+}
