@@ -73,3 +73,22 @@ li.done label {
 .error {
   color: #b42318;
 }
+
+.priority {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: 8px;
+}
+.priority.low {
+  background: #e6f4ea;
+  color: #1e7e34;
+}
+.priority.medium {
+  background: #fff4e5;
+  color: #b26a00;
+}
+.priority.high {
+  background: #fde8e8;
+  color: #b42318;
+}

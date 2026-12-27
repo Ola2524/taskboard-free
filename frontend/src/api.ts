@@ -20,7 +20,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const listTasks = () => call<Task[]>("/tasks");
-export const createTask = (title: string, priority?: string) =>
+export const createTask = (title: string, priority: string = "medium") =>
   call<Task>("/tasks", {
     method: "POST",
     body: JSON.stringify({ title, priority }),

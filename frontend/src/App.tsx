@@ -81,7 +81,7 @@ export function App() {
               {task.title}
             </label>
             <select
-              className="priority"
+              className={`priority ${task.priority}`}
               value={task.priority}
               onChange={(e) => changePriority(task, e.target.value)}
               aria-label={`Priority for ${task.title}`}
