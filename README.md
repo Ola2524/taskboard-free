@@ -24,6 +24,20 @@ npm install
 npm run dev                       # http://localhost:5173
 ```
 
+## Run with Docker Compose
+
+```bash
+cp .env.example .env                # sets POSTGRES_USER/PASSWORD/DB (git-ignored)
+docker compose up --build          # frontend at http://localhost:5173, API at http://localhost:4000
+docker compose down                # add -v to drop the database volume
+```
+
+Data is persisted in the `db-data` volume, so it survives `docker compose down`.
+
+`VITE_API_URL` is a build-time argument (default `http://localhost:4000`); changing it requires a rebuild.
+
+`CORS_ORIGIN` is set for both the dev (`5173`) and containerized (`4173`) frontend origins.
+
 ## Scripts
 
 | Folder | Script | What it does |

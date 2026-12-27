@@ -1,0 +1,97 @@
+---
+name: K8s Kind Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: k8s-kind-test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kind-test:
+    name: Build images and test on kind
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          tags: taskboard-backend:latest
+          load: true
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          tags: taskboard-frontend:latest
+          load: true
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+          build-args: |
+            VITE_API_URL=http://backend:4000
+
+      - name: Install kind
+        run: |
+          curl -Lo ./kind https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64
+          chmod +x ./kind
+          sudo mv ./kind /usr/local/bin/kind
+
+      - name: Create kind cluster
+        run: kind create cluster --name taskboard --wait 120s
+
+      - name: Load images into kind
+        run: |
+          kind load docker-image taskboard-backend:latest --name taskboard
+          kind load docker-image taskboard-frontend:latest --name taskboard
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: "latest"
+
+      - name: Apply manifests
+        run: kubectl apply -k k8s/overlays/kind
+
+      - name: Wait for db to be ready
+        run: kubectl -n taskboard wait --for=condition=ready pod -l app=db --timeout=180s
+
+      - name: Wait for backend to be ready
+        run: kubectl -n taskboard wait --for=condition=ready pod -l app=backend --timeout=180s
+
+      - name: Wait for frontend to be ready
+        run: kubectl -n taskboard wait --for=condition=ready pod -l app=frontend --timeout=120s
+
+      - name: Verify backend health endpoint
+        run: |
+          # Use non-privileged local port 14000 to avoid clashing with the dev backend already bound to 4000 on the runner
+          kubectl -n taskboard port-forward svc/backend 14000:4000 &
+          PF_PID=$!
+          sleep 5
+          curl -sf http://localhost:14000/health | grep -q '"status":"ok"'
+          kill $PF_PID 2>/dev/null || true
+
+      - name: Verify frontend is serving
+        run: |
+          # NodePort is not reachable from the runner host without extraPortMappings, so use port-forward
+          kubectl -n taskboard port-forward svc/frontend 15000:5173 &
+          PF_PID=$!
+          sleep 5
+          curl -sf http://localhost:15000/ | grep -qi "taskboard\|<!DOCTYPE"
+          kill $PF_PID 2>/dev/null || true
+
+      - name: Delete kind cluster
+        if: always()
+        run: kind delete cluster --name taskboard

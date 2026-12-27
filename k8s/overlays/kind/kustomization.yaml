@@ -1,0 +1,44 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: taskboard
+resources:
+  - ../../base
+patches:
+  - patch: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: frontend
+        namespace: taskboard
+      spec:
+        type: NodePort
+        ports:
+          - name: frontend
+            port: 5173
+            targetPort: 5173
+            nodePort: 30080
+            protocol: TCP
+  - target:
+      kind: StatefulSet
+      name: db
+      namespace: taskboard
+    patch: |-
+      - op: add
+        path: /spec/volumeClaimTemplates/0/spec/storageClassName
+        value: standard
+  - target:
+      kind: Deployment
+      name: backend
+      namespace: taskboard
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+  - target:
+      kind: Deployment
+      name: frontend
+      namespace: taskboard
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent

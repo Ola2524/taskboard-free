@@ -1,0 +1,84 @@
+name: Deploy Backend to Vercel
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-backend-vercel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  migrate:
+    name: Run database migrations
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Run database migrations
+        run: npx prisma migrate deploy
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  deploy:
+    name: Deploy backend to Vercel
+    runs-on: ubuntu-latest
+    environment: production
+    needs: [migrate]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+        working-directory: backend
+
+      - name: Build backend
+        run: npm run build
+        working-directory: backend
+
+      # Run from the repository root: the Vercel project's Root Directory is
+      # set to `backend` in the dashboard, so Vercel prepends it itself.
+      # --build-env values only exist during the build; --env values persist
+      # as runtime env vars of the deployed functions.
+      - name: Deploy to Vercel
+        run: >
+          npx vercel@latest deploy --prod --yes
+          --token="${{ secrets.VERCEL_TOKEN }}"
+          --org-id="${{ secrets.VERCEL_ORG_ID }}"
+          --project-id="${{ secrets.VERCEL_BACKEND_PROJECT_ID }}"
+          --build-env DATABASE_URL="${{ secrets.DATABASE_URL }}"
+          --env DATABASE_URL="${{ secrets.DATABASE_URL }}"
+          --build-env CORS_ORIGIN="${{ secrets.FRONTEND_URL }}"
+          --env CORS_ORIGIN="${{ secrets.FRONTEND_URL }}"
+          --build-env VITE_API_URL="${{ secrets.VITE_API_URL }}"
+          --env VITE_API_URL="${{ secrets.VITE_API_URL }}"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_BACKEND_PROJECT_ID: ${{ secrets.VERCEL_BACKEND_PROJECT_ID }}
