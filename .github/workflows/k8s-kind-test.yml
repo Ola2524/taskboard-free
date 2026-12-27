@@ -1,0 +1,119 @@
+name: Kubernetes — kind cluster test
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "k8s/**"
+      - "backend/Dockerfile"
+      - "frontend/Dockerfile"
+      - ".github/workflows/k8s-kind-test.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "k8s/**"
+      - "backend/Dockerfile"
+      - "frontend/Dockerfile"
+      - ".github/workflows/k8s-kind-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kind-test:
+    name: Build images, deploy to kind, verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          tags: taskboard-backend:dev
+          load: true
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          tags: taskboard-frontend:dev
+          build-args: VITE_API_URL=http://taskboard-backend:4000
+          load: true
+
+      - name: Install kind
+        run: |
+          curl --max-time 20 -Lo ./kind https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64
+          chmod +x ./kind
+          sudo mv ./kind /usr/local/bin/kind
+
+      - name: Create kind cluster
+        run: |
+          kind create cluster --name taskboard-test --config - <<'KIND_CONFIG'
+          kind: Cluster
+          apiVersion: kind.x-k8s.io/v1alpha4
+          nodes:
+            - role: control-plane
+            - role: worker
+          KIND_CONFIG
+
+      - name: Load images into kind
+        run: |
+          kind load docker-image taskboard-backend:dev --name taskboard-test
+          kind load docker-image taskboard-frontend:dev --name taskboard-test
+
+      - name: Install kustomize
+        run: |
+          KUSTOMIZE_VERSION="v5.4.3"
+          curl --max-time 20 -s "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}/kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" | tar -xz -C /usr/local/bin kustomize
+
+      - name: Create namespace and secrets
+        run: |
+          kubectl create namespace taskboard --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret generic taskboard-secrets \
+            --namespace taskboard \
+            --from-literal=DATABASE_URL="postgresql://taskboard:taskboard@postgres:5432/taskboard" \
+            --from-literal=POSTGRES_PASSWORD="taskboard" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Apply dev overlay
+        run: |
+          kubectl apply -k k8s/overlays/dev
+
+      - name: Wait for pods to be ready
+        run: |
+          kubectl wait --for=condition=ready pod -l app=postgres -n taskboard --timeout=120s
+          kubectl wait --for=condition=ready pod -l app=taskboard-backend -n taskboard --timeout=120s
+          kubectl wait --for=condition=ready pod -l app=taskboard-frontend -n taskboard --timeout=120s
+
+      - name: Verify backend health
+        run: |
+          POD=$(kubectl get pod -l app=taskboard-backend -n taskboard -o jsonpath='{.items[0].metadata.name}')
+          kubectl exec -n taskboard "$POD" -- wget -qO- http://localhost:4000/health
+          echo ""
+          echo "Backend health check passed"
+
+      - name: Verify frontend responds
+        run: |
+          POD=$(kubectl get pod -l app=taskboard-frontend -n taskboard -o jsonpath='{.items[0].metadata.name}')
+          kubectl exec -n taskboard "$POD" -- wget -qO- http://localhost:80/ | head -5
+          echo "Frontend check passed"
+
+      - name: Show pod status
+        if: always()
+        run: |
+          kubectl get pods -n taskboard -o wide
+          kubectl get svc -n taskboard
+
+      - name: Cleanup kind cluster
+        if: always()
+        run: |
+          kind delete cluster --name taskboard-test || true

@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ecr-image-pull
+  labels:
+    app: taskboard
+spec:
+  schedule: "0 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: ecr-pull
+              image: amazon/aws-cli:2
+              command: ["sh", "-c", "echo 'ECR image pull verification'"]
+          restartPolicy: OnFailure

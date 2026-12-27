@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: taskboard-uat
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Ola2524/taskboard-free
+    targetRevision: main
+    path: k8s/overlays/uat
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: taskboard-uat
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
