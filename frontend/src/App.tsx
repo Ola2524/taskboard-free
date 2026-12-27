@@ -7,7 +7,9 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    listTasks().then(setTasks).catch((e: Error) => setError(e.message));
+    listTasks()
+      .then(setTasks)
+      .catch((e: Error) => setError(e.message));
   }, []);
 
   async function onSubmit(e: FormEvent) {
@@ -35,7 +37,11 @@ export function App() {
     <main>
       <h1>Taskboard</h1>
       <form onSubmit={onSubmit}>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New task" />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="New task"
+        />
         <button type="submit">Add</button>
       </form>
       {error && <p className="error">Could not reach the API: {error}</p>}
@@ -43,7 +49,11 @@ export function App() {
         {tasks.map((task) => (
           <li key={task.id} className={task.done ? "done" : ""}>
             <label>
-              <input type="checkbox" checked={task.done} onChange={() => toggle(task)} />
+              <input
+                type="checkbox"
+                checked={task.done}
+                onChange={() => toggle(task)}
+              />
               {task.title}
             </label>
           </li>
