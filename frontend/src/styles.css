@@ -7,3 +7,30 @@ ul { list-style: none; padding: 0; }
 li { background: #fff; border-radius: 6px; padding: 10px; margin-bottom: 6px; }
 li.done label { text-decoration: line-through; color: #8a91a0; }
 .error { color: #b42318; }
+li { display: flex; align-items: center; gap: 8px; }
+li label { flex: 1; }
+.priority-select { padding: 4px 6px; border: 1px solid #c9ced8; border-radius: 6px; background: #fff; color: #1d2330; cursor: pointer; }
+.priority-badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.priority-low { background: #e7f5ec; color: #1a7f4b; }
+.priority-medium { background: #fdf3e0; color: #9a6b0f; }
+.priority-high { background: #fdeaea; color: #b42318; }
+
+.priority-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-left: 8px;
+}
+.priority-low { background: #e0f2e9; color: #1b5e20; }
+.priority-medium { background: #fff3e0; color: #e65100; }
+.priority-high { background: #ffebee; color: #b71c1c; }
+.priority-select {
+  margin-left: 8px;
+  padding: 2px 4px;
+  font-size: 0.8rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
