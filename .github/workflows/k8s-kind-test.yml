@@ -8,6 +8,7 @@ on:
       - "backend/Dockerfile"
       - "frontend/Dockerfile"
       - ".github/workflows/k8s-kind-test.yml"
+      - ".github/workflows/ci.yml"
   pull_request:
     branches: [main, master]
     paths:
@@ -15,6 +16,7 @@ on:
       - "backend/Dockerfile"
       - "frontend/Dockerfile"
       - ".github/workflows/k8s-kind-test.yml"
+      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 permissions:
