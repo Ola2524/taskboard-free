@@ -88,3 +88,23 @@ The backend deploy workflow (`.github/workflows/deploy-backend-vercel.yml`) runs
 - Open the Vercel backend production URL and confirm the `/health` endpoint returns `{"status":"ok"}`.
 - Confirm the `/health/db` endpoint returns `{"status":"ok"}` (proves database connectivity).
 - Test the `/tasks` endpoint: `GET /tasks` should return an empty array or existing tasks.
+
+## 8. Deploying the Backend to AWS (CDK)
+
+### Prerequisites
+- AWS CLI configured with appropriate credentials.
+- AWS CDK v2 installed: `npm install -g aws-cdk`.
+- AWS Secrets Manager secrets created for `DATABASE_URL` and `CORS_ORIGIN`.
+
+### Deployment steps
+- `cd infra`
+- `npm install`
+- `npx cdk deploy`
+
+### Verification
+- Check the ALB DNS name from the CDK outputs.
+- Verify the backend is accessible via the ALB.
+- Check CloudWatch Logs for the ECS service.
+
+### Cleanup
+- `npx cdk destroy` to remove all resources.

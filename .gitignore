@@ -9,3 +9,10 @@ terraform/.terraform/
 terraform/*.tfstate
 terraform/*.tfstate.backup
 terraform/*.tfvars
+
+infra/node_modules/
+infra/dist/
+infra/cdk.out/
+infra/cdk.context.json
+infra/*.tfstate
+infra/*.tfstate.backup
