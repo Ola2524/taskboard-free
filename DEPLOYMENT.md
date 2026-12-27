@@ -26,12 +26,22 @@ Environment Variables (Production):
   `.github/workflows/ci.yml` already triggers on `push: branches: [main]`,
   so a Vercel deployment via the GitHub integration fires automatically.
 
-## 4. Verifying the deployment
+## 4. Automatic Deployment via GitHub Actions
+- `.github/workflows/deploy-vercel.yml` triggers automatically on every push to `main`.
+- The deploy is gated behind a GitHub Environment named `production`:
+  set it up via GitHub repo → Settings → Environments → New environment →
+  name it `production` (optionally with required reviewers).
+- The workflow uses repository secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`,
+  `VERCEL_PROJECT_ID`, `VITE_API_URL` — if any are missing, add them under
+  Settings → Secrets and variables → Actions.
+- To trigger a manual deploy without pushing, run `npx vercel --prod` from the repo root.
+
+## 5. Verifying the deployment
 - Open the Vercel production URL and confirm the Taskboard UI loads.
 - Confirm the task list fetches from the API: in the browser Network tab,
   check for a `GET /tasks` request to the `VITE_API_URL` host.
 
-## 5. Troubleshooting
+## 6. Troubleshooting
 - UI loads but shows "Could not reach the API": `VITE_API_URL` is missing or
   wrong in Vercel — fix it under Settings → Environment Variables and redeploy.
 - Build fails: check that `frontend/package-lock.json` is committed and that
