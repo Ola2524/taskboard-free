@@ -46,3 +46,43 @@ Environment Variables (Production):
   wrong in Vercel — fix it under Settings → Environment Variables and redeploy.
 - Build fails: check that `frontend/package-lock.json` is committed and that
   Node 20 is selected in Vercel's project settings.
+
+## 7. Deploying the Backend to Vercel
+
+### Prerequisites
+- A [Vercel](https://vercel.com) project for the backend API.
+- The backend project's **Root Directory must be set to `backend`** in the Vercel dashboard
+  (Settings → General → Root Directory). This is required because the deploy workflow runs
+  the Vercel CLI from the repository root, so Vercel needs to know the app lives in `backend/`.
+- The following GitHub repository secrets configured under Settings → Secrets and variables → Actions:
+  - `VERCEL_TOKEN` — Vercel API token (same as used for frontend deployment).
+  - `VERCEL_ORG_ID` — Vercel organization ID.
+  - `VERCEL_BACKEND_PROJECT_ID` — The Vercel project ID for the backend API.
+  - `DATABASE_URL` — PostgreSQL connection string for the production database.
+  - `VITE_API_URL` — The public URL of the deployed backend API.
+  - `FRONTEND_URL` — The public URL of the deployed frontend website
+    (e.g. `https://taskboard-frontend.vercel.app`). The workflow sets `CORS_ORIGIN` from
+    this secret. It must be the website address that calls the API — **not** the API's own
+    URL — otherwise the browser blocks every cross-origin request.
+
+### Vercel Backend Project Settings
+| Setting | Value |
+|---|---|
+| Framework Preset | Other (Node.js) |
+| Root Directory | `backend` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Environment Variables | `DATABASE_URL`, `CORS_ORIGIN` |
+
+### Automatic Deployment
+- `.github/workflows/deploy-backend-vercel.yml` triggers automatically on every push to `main`.
+- The deploy is gated behind the `production` GitHub Environment.
+- The workflow installs dependencies, generates the Prisma client, builds the TypeScript code, and deploys to Vercel.
+- The workflow passes `DATABASE_URL`, `CORS_ORIGIN` and `VITE_API_URL` to Vercel both as
+  **build environment** (`--build-env`) and as **runtime environment** (`--env`), so they are
+  available during the build and at request time.
+
+### Verifying the Backend Deployment
+- Open the Vercel backend production URL and confirm the `/health` endpoint returns `{"status":"ok"}`.
+- Confirm the `/health/db` endpoint returns `{"status":"ok"}` (proves database connectivity).
+- Test the `/tasks` endpoint: `GET /tasks` should return an empty array or existing tasks.
