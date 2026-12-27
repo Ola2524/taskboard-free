@@ -24,11 +24,30 @@ Go to **Project Settings → Environment Variables** and add:
 3. Add the `VITE_API_URL` environment variable in the **Environment Variables** section.
 4. Click **Deploy**.
 
-## Backend Note
+## Backend Deployment to Vercel
 
-The backend (`backend/`) is a Node.js Express + Prisma + PostgreSQL app. It is **NOT** deployed to Vercel in this setup. You must host the backend separately — for example on [Railway](https://railway.app), [Render](https://render.com), [Fly.io](https://fly.io), or a VPS — and point `VITE_API_URL` at that backend's public URL.
+The backend (`backend/`) is deployed to Vercel as a serverless function via the GitHub Actions workflow `.github/workflows/deploy-backend-vercel.yml`.
 
-The backend requires a `DATABASE_URL` environment variable pointing to a PostgreSQL instance.
+### How it works
+
+- The Express app is wrapped in a Vercel Node handler at `backend/api/index.ts`.
+- On every push to `main` or `master` that touches `backend/`, the workflow:
+  1. Checks out the code.
+  2. Installs backend dependencies (`npm ci` in `backend/`).
+  3. Generates the Prisma client (`npx prisma generate`).
+  4. Runs type checking and builds (`npm run build:vercel`).
+  5. Deploys to the backend Vercel project using `vercel/deploy@v1`.
+
+### Required GitHub Repository Secrets (Backend)
+
+In addition to the frontend secrets, add these:
+
+| Secret Name | Value | Where to find it |
+|---|---|---|
+| `VERCEL_BACKEND_PROJECT_ID` | The Vercel project ID for the backend | Vercel Dashboard → open the backend project → Project Settings → General → Project ID |
+| `DATABASE_URL` | Your Neon PostgreSQL connection string | Neon Dashboard → Connection Details → Connection String (pooled) |
+
+> **Note:** The `DATABASE_URL` secret is injected into the Vercel serverless function at deploy time via the `vercel-env` parameter in the workflow. It is NOT stored in the repository.
 
 ## Automated Deployment via GitHub Actions
 
@@ -46,6 +65,8 @@ Before the workflow can run, add these three secrets in your GitHub repository:
 | `VERCEL_TOKEN` | Your Vercel team token | Vercel Dashboard → Account Settings → Tokens → Create Token (select "Deploy" scope) |
 | `VERCEL_ORG_ID` | Your Vercel organization ID | Vercel Dashboard → click your org name → the ID is in the URL or shown in the org settings |
 | `VERCEL_PROJECT_ID` | Your Vercel project ID | Vercel Dashboard → open the project → Project Settings → General → Project ID |
+
+> For the **backend** deployment, see the "Backend Deployment to Vercel" section below for additional secrets (`VERCEL_BACKEND_PROJECT_ID`, `DATABASE_URL`).
 
 ### How it works
 
