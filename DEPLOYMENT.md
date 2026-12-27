@@ -82,6 +82,8 @@ Environment Variables (Production):
   **build environment** (`--build-env`) and as **runtime environment** (`--env`), so they are
   available during the build and at request time.
 
+The backend deploy workflow (`.github/workflows/deploy-backend-vercel.yml`) runs `npx prisma migrate deploy` against the production database before deploying the new code. This ensures all schema changes, including the `priority` column added to the `Task` model, are applied to the database before the updated API goes live. The Dockerfile also runs `prisma migrate deploy` on container startup as a safety net.
+
 ### Verifying the Backend Deployment
 - Open the Vercel backend production URL and confirm the `/health` endpoint returns `{"status":"ok"}`.
 - Confirm the `/health/db` endpoint returns `{"status":"ok"}` (proves database connectivity).

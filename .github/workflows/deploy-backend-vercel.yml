@@ -9,10 +9,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  migrate:
+    name: Run database migrations
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Run database migrations
+        run: npx prisma migrate deploy
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
   deploy:
     name: Deploy backend to Vercel
     runs-on: ubuntu-latest
     environment: production
+    needs: [migrate]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
