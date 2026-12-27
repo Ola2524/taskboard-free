@@ -19,6 +19,9 @@ FROM nginx:1.27-alpine AS runtime
 RUN adduser -D -u 1001 appuser
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN mkdir -p /var/cache/nginx/client_temp /var/cache/nginx/proxy_temp \
+         /var/cache/nginx/fastcgi_temp /var/cache/nginx/uwsgi_temp /var/cache/nginx/scgi_temp \
+         /run && chown -R appuser:appuser /var/cache/nginx /run /usr/share/nginx/html
 USER appuser
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
