@@ -1,0 +1,78 @@
+# Kind Integration Tests
+# Builds backend/frontend Docker images, loads them into a local kind cluster,
+# applies the dev Kustomize overlay, and runs end-to-end integration tests.
+name: Kind Integration Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kind-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # 1. Check out the repository
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Set up Docker Buildx for image builds
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # 3. Create a kind cluster with the project's config
+      - name: Create kind cluster
+        uses: helm/kind-action@v1.8.0
+        with:
+          config: k8s/kind-config.yaml
+          cluster_name: taskboard
+
+      # 4. Build backend image and load it into the kind cluster
+      - name: Build & load backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: backend/Dockerfile
+          tags: taskboard-backend:dev
+          load: true
+
+      # 5. Build frontend image (API URL points at the backend service) and load it
+      - name: Build & load frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: frontend/Dockerfile
+          build-args: VITE_API_URL=http://taskboard-backend:4000
+          tags: taskboard-frontend:dev
+          load: true
+
+      # 6. Apply the dev overlay manifests to the cluster
+      - name: Apply Kubernetes manifests
+        run: kubectl apply -k k8s/overlays/dev/
+
+      # 7. Wait for backend and frontend deployments to become available
+      - name: Wait for backend deployment
+        run: kubectl wait --for=condition=available deployment/taskboard-backend -n taskboard --timeout=120s
+
+      - name: Wait for frontend deployment
+        run: kubectl wait --for=condition=available deployment/taskboard-frontend -n taskboard --timeout=120s
+
+      # 8. Run end-to-end integration tests against the backend service
+      - name: Run integration tests
+        shell: bash
+        run: |
+          kubectl port-forward svc/taskboard-backend 4000:4000 -n taskboard &
+          sleep 5
+          curl -s http://localhost:4000/health | grep -q '"status":"ok"'
+          curl -s http://localhost:4000/health/db | grep -q '"status":"ok"'
+          curl -s -X POST http://localhost:4000/tasks -H "Content-Type: application/json" -d '{"title":"Test Task","priority":"high"}' | grep -q '"id"'
+          curl -s http://localhost:4000/tasks | grep -q '"title"'
+
+      # 9. Always clean up the kind cluster, even on failure
+      - name: Delete kind cluster
+        if: always()
+        run: kind delete cluster --name taskboard
