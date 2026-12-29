@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskboard-frontend
+spec:
+  template:
+    spec:
+      containers:
+        - name: frontend
+          image: taskboard-frontend:dev
+          env:
+            - name: VITE_API_URL
+              value: http://taskboard-backend:4000

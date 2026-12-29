@@ -1,9 +1,12 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { createTask, listTasks, setDone, type Task } from "./api";
+import { createTask, listTasks, setDone, setPriority, type Task } from "./api";
+
+const PRIORITIES = ["low", "medium", "high"] as const;
 
 export function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [title, setTitle] = useState("");
+  const [priority, setPriorityInput] = useState("medium");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -14,9 +17,10 @@ export function App() {
     e.preventDefault();
     if (!title.trim()) return;
     try {
-      const task = await createTask(title);
+      const task = await createTask(title, priority);
       setTasks((prev) => [task, ...prev]);
       setTitle("");
+      setPriorityInput("medium");
     } catch (err) {
       setError((err as Error).message);
     }
@@ -31,11 +35,27 @@ export function App() {
     }
   }
 
+  async function changePriority(task: Task, next: string) {
+    try {
+      const updated = await setPriority(task.id, next);
+      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
   return (
     <main>
       <h1>Taskboard</h1>
       <form onSubmit={onSubmit}>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New task" />
+        <select className="priority-select" value={priority} onChange={(e) => setPriorityInput(e.target.value)}>
+          {PRIORITIES.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
         <button type="submit">Add</button>
       </form>
       {error && <p className="error">Could not reach the API: {error}</p>}
@@ -46,6 +66,18 @@ export function App() {
               <input type="checkbox" checked={task.done} onChange={() => toggle(task)} />
               {task.title}
             </label>
+            <span className={`priority-badge priority-${task.priority}`}>{task.priority}</span>
+            <select
+              className="priority-select"
+              value={task.priority}
+              onChange={(e) => changePriority(task, e.target.value)}
+            >
+              {PRIORITIES.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
           </li>
         ))}
       </ul>
