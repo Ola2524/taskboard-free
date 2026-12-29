@@ -92,3 +92,33 @@ The backend is deployed to Vercel via the GitHub Actions workflow in `.github/wo
 ### How it works
 
 - On every push to `main` or `master`, the workflow installs dependencies, generates the Prisma client, typechecks, builds, and deploys the compiled API to Vercel using the `vercel` CLI.
+
+## Infrastructure (AWS CDK)
+
+The AWS infrastructure is defined with AWS CDK (TypeScript) in the `cdk/` directory. The CDK app entry point is `cdk/bin/taskboard.ts`, and the stack is defined in `cdk/lib/taskboard-stack.ts`.
+
+### Usage
+
+```bash
+cd cdk
+npm ci
+npx cdk synth        # synthesizes the CloudFormation template into cdk/cdk.out
+npx cdk bootstrap    # one-time: provisions the CDK toolkit bucket/roles in the target account
+npx cdk deploy       # deploys the stack
+npx cdk diff         # previews the changes a deploy would make
+```
+
+### What the stack provisions
+
+| Resource | Name / Details |
+|---|---|
+| VPC | `10.0.0.0/16`, 2 public + 2 private /24 subnets, 1 NAT gateway, DNS enabled |
+| Security groups | ALB (HTTP 80 from anywhere), backend (port 4000 from ALB only), NAT (all TCP from the VPC CIDR) |
+| VPC endpoints | 2 Gateway endpoints (S3, DynamoDB) + 16 Interface endpoints in the private subnets (Secrets Manager, ECR, ECS, SSM, CloudWatch Logs, STS, KMS, SQS, SNS, Lambda, etc.) |
+| Secrets Manager | References the existing secret `taskboard-database-url` (no value is generated — store the PostgreSQL connection string in it via `aws secretsmanager put-secret-value`) |
+| ECR repository | `taskboard-backend`, with image scanning on push |
+| ECS cluster | `taskboard-cluster` (Fargate) |
+| Task definition | `taskboard-backend`, 0.25 vCPU / 512 MB, container on port 4000 with `DATABASE_URL` injected from Secrets Manager |
+| ALB + service | Public internet-facing ALB, listener on port 80, Fargate service with 1 desired task and a container health check on `/` |
+
+The stack exports two CloudFormation outputs: `AlbDnsName` (public DNS name of the ALB) and `BackendRepoUri` (URI of the backend ECR repository).

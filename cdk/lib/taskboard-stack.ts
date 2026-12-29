@@ -32,7 +32,7 @@ export class TaskboardStack extends Stack {
     const backendImage = props?.backendImage ?? 'ghcr.io/owner/taskboard-backend:latest';
 
     // VPC — networking foundation (public/private subnets, NAT gateways)
-    // Matches terraform/main.tf: CIDR 10.0.0.0/16, 2 public + 2 private /24 subnets
+    // CIDR 10.0.0.0/16, 2 public + 2 private /24 subnets
     const vpc = new Vpc(this, 'TaskboardVpc', {
       ipAddresses: IpAddresses.cidr('10.0.0.0/16'),
       enableDnsSupport: true,
@@ -63,7 +63,7 @@ export class TaskboardStack extends Stack {
       ],
     });
 
-    // Name tags matching the Terraform naming pattern taskboard-<resource-type>
+    // Name tags following the taskboard-<resource-type> pattern
     Tags.of(vpc).add('Name', 'taskboard-vpc');
 
     // Override subnet names (added after the VPC-level tag so they win)
@@ -86,7 +86,7 @@ export class TaskboardStack extends Stack {
       }
     });
 
-    // Security groups — ALB, backend, NAT (matches terraform/main.tf)
+    // Security groups — ALB, backend, NAT
     const albSg = new SecurityGroup(this, 'AlbSecurityGroup', {
       vpc,
       description: 'ALB security group - allow HTTP from anywhere',
@@ -111,7 +111,7 @@ export class TaskboardStack extends Stack {
     natSg.addIngressRule(Peer.ipv4('10.0.0.0/16'), Port.allTcp(), 'Allow all TCP from VPC CIDR');
     Tags.of(natSg).add('Name', 'taskboard-nat-sg');
 
-    // VPC endpoints — mirror the 18 VPC endpoints in terraform/main.tf
+    // VPC endpoints — 18 total
     // (2 Gateway endpoints: S3, DynamoDB; 16 Interface endpoints in private subnets)
 
     // Gateway endpoints (free, route-table based)
