@@ -74,3 +74,21 @@ The frontend is deployed to Vercel via the GitHub Actions workflow in `.github/w
 
 - On every push to `main` or `master`, the workflow builds the frontend with `VITE_API_URL` set, then deploys the `dist/` output to Vercel using the `vercel` CLI.
 - The `vercel.json` at the repo root configures Vercel to use the `frontend/` directory as the project root, run `npm run build`, and serve `dist/` with SPA fallback rewrites.
+
+## Deploying the Backend to Vercel
+
+The backend is deployed to Vercel via the GitHub Actions workflow in `.github/workflows/deploy-backend.yml`.
+
+### Prerequisites
+
+1. **Vercel account** — create a project for the backend (or let the workflow create it on first run).
+2. **Repository secrets** (set in GitHub → Settings → Secrets and variables → Actions):
+   - `VERCEL_TOKEN` — a Vercel team/project token with deploy permissions.
+   - `VERCEL_ORG_ID` — your Vercel organization ID.
+   - `VERCEL_BACKEND_PROJECT_ID` — the Vercel project ID for the backend.
+   - `DATABASE_URL` — a PostgreSQL connection string (e.g. from Neon or Supabase) that the deployed API uses at runtime.
+3. **Vercel project settings** — in the Vercel dashboard, the Vercel project for the backend must have its Root Directory set to `backend`.
+
+### How it works
+
+- On every push to `main` or `master`, the workflow installs dependencies, generates the Prisma client, typechecks, builds, and deploys the compiled API to Vercel using the `vercel` CLI.
