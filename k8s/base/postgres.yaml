@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: taskboard-db
+  labels:
+    app: taskboard-db
+    app.kubernetes.io/name: taskboard
+    app.kubernetes.io/component: database
+spec:
+  serviceName: taskboard-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taskboard-db
+  template:
+    metadata:
+      labels:
+        app: taskboard-db
+        app.kubernetes.io/name: taskboard
+        app.kubernetes.io/component: database
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+              protocol: TCP
+          env:
+            - name: POSTGRES_USER
+              value: taskboard
+            - name: POSTGRES_PASSWORD
+              value: taskboard
+            - name: POSTGRES_DB
+              value: taskboard
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "taskboard"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "taskboard"]
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: taskboard-db
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: taskboard-db
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskboard-db
+  labels:
+    app: taskboard-db
+    app.kubernetes.io/name: taskboard
+    app.kubernetes.io/component: database
+spec:
+  clusterIP: None
+  selector:
+    app: taskboard-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+      protocol: TCP
