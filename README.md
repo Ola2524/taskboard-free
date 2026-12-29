@@ -24,6 +24,24 @@ npm install
 npm run dev                       # http://localhost:5173
 ```
 
+## Run with Docker Compose
+
+```bash
+docker compose up --build
+```
+
+This starts three services:
+
+| Service | Port | Description |
+|---|---|---|
+| `db` | 5432 | PostgreSQL 16 (data persisted in `db-data` volume) |
+| `backend` | 4000 | Express API; runs `prisma migrate deploy` on start |
+| `frontend` | 5173 | Vite/React app served by nginx |
+
+- API: http://localhost:4000
+- Web: http://localhost:5173
+- To stop and remove all data: `docker compose down -v`
+
 ## Scripts
 
 | Folder | Script | What it does |
