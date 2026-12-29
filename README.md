@@ -55,3 +55,22 @@ The frontend has no test script.
 | GET | `/tasks` | Newest first |
 | POST | `/tasks` | Body `{ "title": string }` |
 | PATCH | `/tasks/:id` | Body `{ "done": boolean }` |
+
+## Deploying the Frontend to Vercel
+
+The frontend is deployed to Vercel via the GitHub Actions workflow in `.github/workflows/deploy-frontend.yml`.
+
+### Prerequisites
+
+1. **Vercel account** — create a project for the frontend (or let the workflow create it on first run).
+2. **Repository secrets** (set in GitHub → Settings → Secrets and variables → Actions):
+   - `VERCEL_TOKEN` — a Vercel team/project token with deploy permissions.
+   - `VERCEL_ORG_ID` — your Vercel organization ID.
+   - `VERCEL_PROJECT_ID` — the Vercel project ID for the frontend.
+   - `VITE_API_URL` — the production URL of the backend API (e.g. `https://api.example.com`). This is inlined into the frontend build at deploy time.
+3. **Vercel project settings** — in the Vercel dashboard, set the environment variable `VITE_API_URL` to the same production backend URL so that Vercel's own builds (if any) also pick it up.
+
+### How it works
+
+- On every push to `main` or `master`, the workflow builds the frontend with `VITE_API_URL` set, then deploys the `dist/` output to Vercel using the `vercel` CLI.
+- The `vercel.json` at the repo root configures Vercel to use the `frontend/` directory as the project root, run `npm run build`, and serve `dist/` with SPA fallback rewrites.
