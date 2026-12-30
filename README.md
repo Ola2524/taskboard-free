@@ -76,6 +76,13 @@ The backend is deployed to a separate Vercel project via `.github/workflows/depl
   - `CORS_ORIGIN` — the public URL of the deployed frontend, e.g. `https://frontend.example.com`.
 - Required GitHub repository secrets: `VERCEL_BACKEND_PROJECT_ID` and `FRONTEND_URL` (the public URL of the deployed frontend, used as `CORS_ORIGIN`), in addition to the existing `VERCEL_TOKEN` and `VERCEL_ORG_ID`.
 
+## Infrastructure as Code (AWS CDK)
+
+- The infrastructure is defined in the `cdk/` directory using AWS CDK (TypeScript).
+- To synthesize the CloudFormation template: `cd cdk && npm install && npx cdk synth`.
+- To deploy (requires AWS credentials and CDK bootstrap): `cd cdk && npx cdk deploy`.
+- The CI workflow (`.github/workflows/cdk-synth.yml`) runs `cdk synth` on every push to main/master when CDK files change. It does not deploy.
+
 ## Environment variables
 
 | Variable | Used by | Meaning |
