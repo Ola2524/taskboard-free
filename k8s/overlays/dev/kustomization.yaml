@@ -10,13 +10,14 @@ resources:
 # Single place image tags are set for the dev overlay.
 # The tag below is a PLACEHOLDER: CI (the kind-test workflow) overrides it
 # with the real commit sha via:
-#   kustomize edit set image taskboard-backend=taskboard-backend:<sha> \
-#     taskboard-frontend=taskboard-frontend:<sha>
+#   kustomize edit set image \
+#     ghcr.io/taskboard-backend=ghcr.io/<owner>/taskboard-backend:<sha> \
+#     ghcr.io/taskboard-frontend=ghcr.io/<owner>/taskboard-frontend:<sha>
 # before applying. Never commit a real sha or 'latest' here.
 images:
-  - name: taskboard-backend
+  - name: ghcr.io/taskboard-backend
     newTag: "0000000000000000000000000000000000000000"
-  - name: taskboard-frontend
+  - name: ghcr.io/taskboard-frontend
     newTag: "0000000000000000000000000000000000000000"
 
 replicas:

@@ -24,7 +24,7 @@ spec:
             - 'until nc -z postgres 5432; do echo waiting for postgres; sleep 2; done'
       containers:
         - name: backend
-          image: taskboard-backend
+          image: ghcr.io/taskboard-backend
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 4000

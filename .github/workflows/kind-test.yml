@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   kind-test:
@@ -16,29 +17,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@343f7c4344506bcbf9b4de18042ae17996df046d # v3.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
 
-      - name: Build backend image
-        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
-        with:
-          context: ./backend
-          file: backend/Dockerfile
-          push: false
-          load: true
-          tags: taskboard-backend:${{ github.sha }}
-
-      - name: Build frontend image
-        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
-        with:
-          context: ./frontend
-          file: frontend/Dockerfile
-          push: false
-          load: true
-          tags: taskboard-frontend:${{ github.sha }}
-
       - name: Free docker memory/disk
         run: docker system prune -af
+
+      - name: Build images
+        run: |
+          REPO="${GITHUB_REPOSITORY:-Ola2524/taskboard-free}"
+          IMAGE_PREFIX="ghcr.io/${REPO,,}"
+          export IMAGE_PREFIX
+          docker build -t "$IMAGE_PREFIX/taskboard-backend:${{ github.sha }}" ./backend
+          docker build -t "$IMAGE_PREFIX/taskboard-frontend:${{ github.sha }}" ./frontend
 
       - name: Create kind cluster
         uses: helm/kind-action@a1b0e391336a6ee6713a0583f8c6240d70863de3 # v1.10.0
@@ -47,8 +45,12 @@ jobs:
 
       - name: Load images into kind
         run: |
-          kind load docker-image taskboard-backend:${{ github.sha }}
-          kind load docker-image taskboard-frontend:${{ github.sha }}
+          REPO="${GITHUB_REPOSITORY:-Ola2524/taskboard-free}"
+          IMAGE_PREFIX="ghcr.io/${REPO,,}"
+          export IMAGE_PREFIX
+          if [ -z "$IMAGE_PREFIX" ] || [ "$IMAGE_PREFIX" = "ghcr.io/" ]; then echo "::error::IMAGE_PREFIX is empty"; exit 1; fi
+          kind load docker-image "$IMAGE_PREFIX/taskboard-backend:${{ github.sha }}"
+          kind load docker-image "$IMAGE_PREFIX/taskboard-frontend:${{ github.sha }}"
 
       - name: Load curl image into kind
         run: |
@@ -65,10 +67,13 @@ jobs:
 
       - name: Pin image tags to commit sha
         run: |
+          REPO="${GITHUB_REPOSITORY:-Ola2524/taskboard-free}"
+          IMAGE_PREFIX="ghcr.io/${REPO,,}"
+          export IMAGE_PREFIX
           cd k8s/overlays/dev
           kustomize edit set image \
-            taskboard-backend=taskboard-backend:${{ github.sha }} \
-            taskboard-frontend=taskboard-frontend:${{ github.sha }}
+            "ghcr.io/taskboard-backend=$IMAGE_PREFIX/taskboard-backend:${{ github.sha }}" \
+            "ghcr.io/taskboard-frontend=$IMAGE_PREFIX/taskboard-frontend:${{ github.sha }}"
 
       - name: Apply manifests
         run: kubectl apply -k k8s/overlays/dev

@@ -11,7 +11,7 @@ resources:
   - frontend-deployment.yaml
   - frontend-service.yaml
 images:
-  - name: taskboard-backend
+  - name: ghcr.io/taskboard-backend
     newTag: sha-local # CI: overwritten with commit sha via kustomize edit set image
-  - name: taskboard-frontend
+  - name: ghcr.io/taskboard-frontend
     newTag: sha-local # CI: overwritten with commit sha via kustomize edit set image

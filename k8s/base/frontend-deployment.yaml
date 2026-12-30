@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: taskboard-frontend
+          image: ghcr.io/taskboard-frontend
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
