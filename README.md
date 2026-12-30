@@ -52,6 +52,17 @@ Required GitHub repository secrets:
 
 `VITE_API_URL` is set as a build-time environment variable in the workflow to point the deployed frontend at the production backend URL.
 
+### Backend
+
+The backend is deployed to a separate Vercel project (`taskboard-api`, Root Directory `backend`) on pushes to `main` via the `deploy-backend.yml` workflow. It runs as `@vercel/node` serverless functions. The database is Neon (serverless Postgres); its connection string is supplied via the `DATABASE_URL` repository secret.
+
+Required GitHub repository secrets for the backend deploy:
+
+- `VERCEL_TOKEN`
+- `VERCEL_ORG_ID`
+- `VERCEL_BACKEND_PROJECT_ID`
+- `DATABASE_URL`
+
 ## Scripts
 
 | Folder | Script | What it does |
