@@ -5,3 +5,7 @@ dist/
 !.env.example
 .vercel
 coverage/
+cdk/node_modules/
+cdk/cdk.out/
+cdk/dist/
+cdk/cdk.context.json

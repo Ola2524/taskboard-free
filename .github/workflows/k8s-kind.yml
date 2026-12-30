@@ -1,0 +1,221 @@
+name: K8s Kind Test
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'k8s/**'
+      - 'backend/Dockerfile'
+      - 'frontend/Dockerfile'
+      - 'backend/package.json'
+      - 'backend/package-lock.json'
+      - 'backend/src/**'
+      - 'backend/prisma/**'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
+      - 'frontend/src/**'
+      - '.github/workflows/k8s-kind.yml'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'k8s/**'
+      - 'backend/Dockerfile'
+      - 'frontend/Dockerfile'
+      - 'backend/package.json'
+      - 'backend/package-lock.json'
+      - 'backend/src/**'
+      - 'backend/prisma/**'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
+      - 'frontend/src/**'
+      - '.github/workflows/k8s-kind.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: k8s-kind-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-images:
+    runs-on: ubuntu-latest
+    outputs:
+      backend-image: taskboard-backend:kind-test
+      frontend-image: taskboard-frontend:kind-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          tags: taskboard-backend:kind-test
+          load: true
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          tags: taskboard-frontend:kind-test
+          load: true
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+
+      - name: Save images to tar
+        run: |
+          docker save taskboard-backend:kind-test -o backend-image.tar
+          docker save taskboard-frontend:kind-test -o frontend-image.tar
+
+      - name: Upload backend image
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-image
+          path: backend-image.tar
+          retention-days: 1
+
+      - name: Upload frontend image
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-image
+          path: frontend-image.tar
+          retention-days: 1
+
+  kind-test:
+    runs-on: ubuntu-latest
+    needs: build-images
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download backend image
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-image
+          path: .
+
+      - name: Download frontend image
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-image
+          path: .
+
+      - name: Load images into kind
+        run: |
+          docker load -i backend-image.tar
+          docker load -i frontend-image.tar
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: taskboard-kind
+          wait: "120s"
+
+      - name: Load images into kind cluster
+        run: |
+          kind load docker-image taskboard-backend:kind-test taskboard-frontend:kind-test --name taskboard-kind
+
+      - name: Create database secret
+        run: |
+          kubectl create namespace taskboard --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret generic taskboard-db \
+            --namespace taskboard \
+            --from-literal=POSTGRES_USER=taskboard \
+            --from-literal=POSTGRES_PASSWORD=taskboard \
+            --from-literal=POSTGRES_DB=taskboard \
+            --from-literal=DATABASE_URL=postgresql://taskboard:taskboard@postgres:5432/taskboard \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Apply Kubernetes manifests
+        run: |
+          kubectl apply -k k8s/overlays/dev
+
+      - name: Wait for Postgres to be ready
+        run: |
+          kubectl -n taskboard wait --for=condition=ready pod -l app=postgres --timeout=120s
+
+      - name: Wait for backend to be ready
+        run: |
+          kubectl -n taskboard wait --for=condition=ready pod -l app=backend --timeout=120s
+
+      - name: Wait for frontend to be ready
+        run: |
+          kubectl -n taskboard wait --for=condition=ready pod -l app=frontend --timeout=120s
+
+      - name: Verify backend health endpoint
+        run: |
+          kubectl -n taskboard port-forward svc/backend 4000:4000 &
+          PF_PID=$!
+          sleep 3
+          for i in $(seq 1 10); do
+            if curl -sf http://127.0.0.1:4000/health | grep -q '"status":"ok"'; then
+              echo "Backend health check passed"
+              kill $PF_PID
+              exit 0
+            fi
+            sleep 2
+          done
+          kill $PF_PID
+          echo "Backend health check failed"
+          exit 1
+
+      - name: Verify backend DB health endpoint
+        run: |
+          kubectl -n taskboard port-forward svc/backend 4000:4000 &
+          PF_PID=$!
+          sleep 3
+          for i in $(seq 1 10); do
+            if curl -sf http://127.0.0.1:4000/health/db | grep -q '"status":"ok"'; then
+              echo "Backend DB health check passed"
+              kill $PF_PID
+              exit 0
+            fi
+            sleep 2
+          done
+          kill $PF_PID
+          echo "Backend DB health check failed"
+          exit 1
+
+      - name: Verify frontend is serving
+        run: |
+          kubectl -n taskboard port-forward svc/frontend 8080:80 &
+          PF_PID=$!
+          sleep 3
+          for i in $(seq 1 10); do
+            if curl -sf -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/ | grep -q "200"; then
+              echo "Frontend is serving HTTP 200"
+              kill $PF_PID
+              exit 0
+            fi
+            sleep 2
+          done
+          kill $PF_PID
+          echo "Frontend check failed"
+          exit 1
+
+      - name: Create a task via API
+        run: |
+          kubectl -n taskboard port-forward svc/backend 4000:4000 &
+          PF_PID=$!
+          sleep 3
+          RESPONSE=$(curl -sf -X POST http://127.0.0.1:4000/tasks \
+            -H "Content-Type: application/json" \
+            -d '{"title":"kind-test-task","priority":"high"}')
+          kill $PF_PID
+          echo "API response: $RESPONSE"
+          echo "$RESPONSE" | grep -q '"id"' || { echo "Task creation failed"; exit 1; }
+          echo "Task creation passed"
+
+      - name: List all pods (debug)
+        if: always()
+        run: |
+          kubectl -n taskboard get pods -o wide
+          kubectl -n taskboard get svc
+          kubectl -n taskboard get statefulset
