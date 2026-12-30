@@ -24,6 +24,19 @@ npm install
 npm run dev                       # http://localhost:5173
 ```
 
+## Run with Docker Compose
+
+```bash
+docker compose up --build
+```
+
+This starts the database, the API, and the frontend together:
+
+- Frontend: http://localhost:8080
+- API: http://localhost:4000
+
+The frontend's `VITE_API_URL` is baked in at build time as `/api` and proxied to the backend by nginx, so no environment-specific URL is needed in the image.
+
 ## Scripts
 
 | Folder | Script | What it does |
