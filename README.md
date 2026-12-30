@@ -50,6 +50,20 @@ This project uses GitHub Actions for continuous integration. The pipeline runs a
 
 The workflow is defined in `.github/workflows/ci.yml`.
 
+## Deploying to Vercel
+
+The frontend is deployed to Vercel via the GitHub Actions workflow in `.github/workflows/deploy.yml`.
+
+Required Vercel project environment variables:
+
+- `VITE_API_URL` — the public URL of the deployed backend, e.g. `https://api.example.com`. This is a build-time variable baked into the bundle, so changing it requires a redeploy.
+
+Required GitHub repository secrets (all three must be set in the repo's Settings → Secrets and variables → Actions):
+
+- `VERCEL_TOKEN`
+- `VERCEL_ORG_ID`
+- `VERCEL_PROJECT_ID`
+
 ## Environment variables
 
 | Variable | Used by | Meaning |
