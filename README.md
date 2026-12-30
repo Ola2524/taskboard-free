@@ -37,6 +37,19 @@ npm run dev                       # http://localhost:5173
 
 The frontend has no test script.
 
+## CI/CD Pipeline
+
+This project uses GitHub Actions for continuous integration. The pipeline runs automatically on every push and pull request to the `main` and `master` branches.
+
+### What the pipeline does
+
+| Job | Steps |
+|---|---|
+| **backend** | Install dependencies → Generate Prisma client → Type check → Run tests → Build |
+| **frontend** | Install dependencies → Type check → Build |
+
+The workflow is defined in `.github/workflows/ci.yml`.
+
 ## Environment variables
 
 | Variable | Used by | Meaning |
