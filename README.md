@@ -48,6 +48,7 @@ This project uses GitHub Actions for continuous integration. The pipeline runs a
 | **backend** | Install dependencies → Generate Prisma client → Type check → Run tests → Build |
 | **frontend** | Install dependencies → Type check → Build |
 | **deploy** | Deploys the frontend to Vercel on every push to `main`/`master`, using the `amondnet/vercel-action` with the `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` secrets |
+| **deploy-backend** | Deploys the backend to Vercel on every push to `main`/`master`, using the Vercel CLI with `--cwd backend` and the `VERCEL_BACKEND_PROJECT_ID` secret |
 
 The CI workflow is defined in `.github/workflows/ci.yml`; the Vercel deploy workflow is defined in `.github/workflows/deploy.yml` (see [Deploying to Vercel](#deploying-to-vercel) for the required secrets and the `VITE_API_URL` build-time variable).
 
@@ -65,13 +66,23 @@ Required GitHub repository secrets (all three must be set in the repo's Settings
 - `VERCEL_ORG_ID`
 - `VERCEL_PROJECT_ID`
 
+### Backend
+
+The backend is deployed to a separate Vercel project via `.github/workflows/deploy-backend.yml`.
+
+- The Vercel project's Root Directory must be set to `backend` in Vercel project settings.
+- Required Vercel project environment variables:
+  - `DATABASE_URL` — PostgreSQL connection string.
+  - `CORS_ORIGIN` — the public URL of the deployed frontend, e.g. `https://frontend.example.com`.
+- Required GitHub repository secrets: `VERCEL_BACKEND_PROJECT_ID` and `FRONTEND_URL` (the public URL of the deployed frontend, used as `CORS_ORIGIN`), in addition to the existing `VERCEL_TOKEN` and `VERCEL_ORG_ID`.
+
 ## Environment variables
 
 | Variable | Used by | Meaning |
 |---|---|---|
 | `DATABASE_URL` | backend | PostgreSQL connection string |
 | `PORT` | backend | Listen port, default `4000` |
-| `CORS_ORIGIN` | backend | Comma-separated origins allowed to call the API |
+| `CORS_ORIGIN` | backend (Vercel) | Comma-separated origins allowed to call the API (set to the frontend's public URL in production) |
 | `VITE_API_URL` | frontend (build time) | Base URL of the API |
 
 ## API
