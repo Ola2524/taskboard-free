@@ -1,5 +1,16 @@
-import { Stack, StackProps, CfnOutput } from 'aws-cdk-lib';
+import { Stack, StackProps, CfnOutput, RemovalPolicy, Duration } from 'aws-cdk-lib';
 import { Vpc, SubnetType, IpAddresses, SecurityGroup, Peer, Port } from 'aws-cdk-lib/aws-ec2';
+import { Cluster, ContainerImage, FargateTaskDefinition, FargateService, LogDrivers, Protocol } from 'aws-cdk-lib/aws-ecs';
+import {
+  ApplicationLoadBalancer,
+  ApplicationProtocol,
+  ApplicationTargetGroup,
+  ListenerAction,
+  Protocol as ElbProtocol,
+  TargetType,
+} from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
+import { ManagedPolicy, PolicyStatement, Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { Construct } from 'constructs';
 
 export class TaskboardStack extends Stack {
@@ -51,5 +62,106 @@ export class TaskboardStack extends Stack {
     new CfnOutput(this, 'BackendSecurityGroupId', { value: backendSg.securityGroupId });
     new CfnOutput(this, 'AlbSecurityGroupId', { value: albSg.securityGroupId });
     new CfnOutput(this, 'DbSecurityGroupId', { value: dbSg.securityGroupId });
+
+    // ---------- Logging ----------
+    const backendLogGroup = new LogGroup(this, 'BackendLogGroup', {
+      logGroupName: '/ecs/taskboard-backend',
+      retention: RetentionDays.ONE_MONTH,
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
+
+    // ---------- ECS Cluster ----------
+    const cluster = new Cluster(this, 'TaskboardCluster', {
+      vpc,
+      clusterName: 'taskboard-dev',
+      containerInsights: true,
+    });
+
+    // ---------- Task Definition ----------
+    const executionRole = new Role(this, 'EcsTaskExecutionRole', {
+      assumedBy: new ServicePrincipal('ecs-tasks.amazonaws.com'),
+      roleName: 'taskboard-ecs-task-execution-role',
+    });
+    executionRole.addManagedPolicy(
+      ManagedPolicy.fromAwsManagedPolicyName('service-role/AmazonECSTaskExecutionRolePolicy'),
+    );
+    executionRole.addToPolicy(
+      new PolicyStatement({ actions: ['ecr:GetAuthorizationToken'], resources: ['*'] }),
+    );
+
+    const taskDef = new FargateTaskDefinition(this, 'BackendTaskDefinition', {
+      cpu: 256,
+      memoryLimitMiB: 512,
+      executionRole,
+    });
+
+    taskDef.addContainer('backend', {
+      image: ContainerImage.fromRegistry('ghcr.io/ola2524/taskboard-backend:latest'),
+      portMappings: [{ containerPort: 4000, protocol: Protocol.TCP }],
+      environment: {
+        DATABASE_URL: 'placeholder',
+        PORT: '4000',
+        CORS_ORIGIN: '*',
+        NODE_ENV: 'production',
+      },
+      logging: LogDrivers.awsLogs({
+        streamPrefix: 'taskboard-backend',
+        logGroup: backendLogGroup,
+      }),
+      healthCheck: {
+        command: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:4000/health || exit 1'],
+        interval: Duration.seconds(10),
+        timeout: Duration.seconds(3),
+        startPeriod: Duration.seconds(15),
+        retries: 3,
+      },
+    });
+
+    // ---------- Application Load Balancer ----------
+    const alb = new ApplicationLoadBalancer(this, 'TaskboardAlb', {
+      vpc,
+      internetFacing: true,
+      securityGroup: albSg,
+      loadBalancerName: 'taskboard-alb',
+    });
+
+    const targetGroup = new ApplicationTargetGroup(this, 'BackendTargetGroup', {
+      vpc,
+      port: 4000,
+      protocol: ApplicationProtocol.HTTP,
+      targetType: TargetType.IP,
+      healthCheck: {
+        path: '/health',
+        port: '4000',
+        protocol: ElbProtocol.HTTP,
+        healthyHttpCodes: '200',
+        interval: Duration.seconds(10),
+        timeout: Duration.seconds(5),
+        healthyThresholdCount: 2,
+        unhealthyThresholdCount: 3,
+      },
+      deregistrationDelay: Duration.seconds(30),
+    });
+
+    alb.addListener('HttpListener', {
+      port: 80,
+      protocol: ApplicationProtocol.HTTP,
+      open: false,
+      defaultAction: ListenerAction.forward([targetGroup]),
+    });
+
+    // ---------- ECS Fargate Service ----------
+    const service = new FargateService(this, 'BackendService', {
+      cluster,
+      taskDefinition: taskDef,
+      desiredCount: 1,
+      serviceName: 'taskboard-backend',
+      assignPublicIp: false,
+      securityGroups: [backendSg],
+    });
+    service.attachToApplicationTargetGroup(targetGroup);
+
+    new CfnOutput(this, 'AlbDnsName', { value: alb.loadBalancerDnsName });
+    new CfnOutput(this, 'BackendServiceName', { value: service.serviceName });
   }
 }
