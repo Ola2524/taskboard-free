@@ -47,8 +47,9 @@ This project uses GitHub Actions for continuous integration. The pipeline runs a
 |---|---|
 | **backend** | Install dependencies → Generate Prisma client → Type check → Run tests → Build |
 | **frontend** | Install dependencies → Type check → Build |
+| **deploy** | Deploys the frontend to Vercel on every push to `main`/`master`, using the `amondnet/vercel-action` with the `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` secrets |
 
-The workflow is defined in `.github/workflows/ci.yml`.
+The CI workflow is defined in `.github/workflows/ci.yml`; the Vercel deploy workflow is defined in `.github/workflows/deploy.yml` (see [Deploying to Vercel](#deploying-to-vercel) for the required secrets and the `VITE_API_URL` build-time variable).
 
 ## Deploying to Vercel
 
