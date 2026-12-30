@@ -1,4 +1,4 @@
-import { Stack, StackProps, CfnOutput, RemovalPolicy, Duration } from 'aws-cdk-lib';
+import { Stack, StackProps, CfnOutput, RemovalPolicy, Duration, Tags } from 'aws-cdk-lib';
 import { Vpc, SubnetType, IpAddresses, SecurityGroup, Peer, Port } from 'aws-cdk-lib/aws-ec2';
 import { Cluster, ContainerImage, FargateTaskDefinition, FargateService, LogDrivers, Protocol } from 'aws-cdk-lib/aws-ecs';
 import {
@@ -11,11 +11,16 @@ import {
 } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { ManagedPolicy, PolicyStatement, Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
+import { Bucket, BucketEncryption, BlockPublicAccess } from 'aws-cdk-lib/aws-s3';
+import { Key } from 'aws-cdk-lib/aws-kms';
+import { Table, AttributeType, BillingMode } from 'aws-cdk-lib/aws-dynamodb';
 import { Construct } from 'constructs';
 
 export class TaskboardStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
+    Tags.of(this).add('Project', 'taskboard');
+    Tags.of(this).add('ManagedBy', 'cdk');
 
     const vpc = new Vpc(this, 'TaskboardVpc', {
       maxAzs: 2,
@@ -62,6 +67,26 @@ export class TaskboardStack extends Stack {
     new CfnOutput(this, 'BackendSecurityGroupId', { value: backendSg.securityGroupId });
     new CfnOutput(this, 'AlbSecurityGroupId', { value: albSg.securityGroupId });
     new CfnOutput(this, 'DbSecurityGroupId', { value: dbSg.securityGroupId });
+
+    // ---------- Terraform state backend ----------
+    const stateBucket = new Bucket(this, 'TfStateBucket', {
+      bucketName: 'taskboard-cdk-state',
+      encryption: BucketEncryption.KMS,
+      encryptionKey: new Key(this, 'TfStateKey', { enableKeyRotation: true }),
+      enforceSSL: true,
+      blockPublicAccess: BlockPublicAccess.BLOCK_ALL,
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+
+    const stateLockTable = new Table(this, 'TfStateLockTable', {
+      tableName: 'taskboard-cdk-state-lock',
+      partitionKey: { name: 'LockID', type: AttributeType.STRING },
+      billingMode: BillingMode.PAY_PER_REQUEST,
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+
+    new CfnOutput(this, 'StateBucketName', { value: stateBucket.bucketName });
+    new CfnOutput(this, 'StateLockTableName', { value: stateLockTable.tableName });
 
     // ---------- Logging ----------
     const backendLogGroup = new LogGroup(this, 'BackendLogGroup', {
@@ -161,6 +186,7 @@ export class TaskboardStack extends Stack {
     });
     service.attachToApplicationTargetGroup(targetGroup);
 
+    new CfnOutput(this, 'EcsClusterName', { value: cluster.clusterName });
     new CfnOutput(this, 'AlbDnsName', { value: alb.loadBalancerDnsName });
     new CfnOutput(this, 'BackendServiceName', { value: service.serviceName });
   }
