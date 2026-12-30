@@ -1,4 +1,5 @@
 [![CI](https://github.com/Ola2524/taskboard-free/actions/workflows/ci.yml/badge.svg)](https://github.com/Ola2524/taskboard-free/actions/workflows/ci.yml)
+[![Deploy](https://img.shields.io/badge/Vercel-Deploy-000?logo=vercel)](https://vercel.com)
 
 # Taskboard
 
@@ -38,6 +39,18 @@ This starts the database, the API, and the frontend together:
 - API: http://localhost:4000
 
 The frontend's `VITE_API_URL` is baked in at build time as `/api` and proxied to the backend by nginx, so no environment-specific URL is needed in the image.
+
+## Deploy to Vercel
+
+The frontend is deployed to Vercel automatically on pushes to `main` via the GitHub Actions workflow `deploy.yml`.
+
+Required GitHub repository secrets:
+
+- `VERCEL_TOKEN` — a Vercel team/user token
+- `VERCEL_ORG_ID` — the Vercel organization ID
+- `VERCEL_PROJECT_ID` — the Vercel project ID for the frontend
+
+`VITE_API_URL` is set as a build-time environment variable in the workflow to point the deployed frontend at the production backend URL.
 
 ## Scripts
 
