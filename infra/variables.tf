@@ -22,18 +22,6 @@ variable "container_port" {
   default     = 4000
 }
 
-variable "ghcr_owner" {
-  description = "GitHub container registry owner (image namespace)."
-  type        = string
-  default     = "ola2524"
-}
-
-variable "ghcr_image" {
-  description = "Backend image name in GHCR."
-  type        = string
-  default     = "taskboard-backend"
-}
-
 variable "ghcr_image_tag" {
   description = "Backend image tag to deploy."
   type        = string
