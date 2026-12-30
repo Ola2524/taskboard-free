@@ -12,3 +12,6 @@ select { padding: 8px; border: 1px solid #c9ced8; border-radius: 6px; background
 .badge-high { background: #fdeceb; color: #b42318; }
 li.done label { text-decoration: line-through; color: #8a91a0; }
 .error { color: #b42318; }
+li[data-priority="high"] { border-left: 3px solid #b42318; }
+li[data-priority="medium"] { border-left: 3px solid #2f5bd3; }
+li[data-priority="low"] { border-left: 3px solid #8a91a0; }

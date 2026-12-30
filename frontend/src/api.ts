@@ -13,7 +13,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const listTasks = () => call<Task[]>("/tasks");
 export const createTask = (title: string, priority?: string) =>
-  call<Task>("/tasks", { method: "POST", body: JSON.stringify({ title, priority }) });
+  call<Task>("/tasks", { method: "POST", body: JSON.stringify(priority ? { title, priority } : { title }) });
 export const setDone = (id: number, done: boolean) =>
   call<Task>(`/tasks/${id}`, { method: "PATCH", body: JSON.stringify({ done }) });
 export const setPriority = (id: number, priority: string) =>
