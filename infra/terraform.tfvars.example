@@ -1,0 +1,9 @@
+aws_region            = "us-east-1"
+environment           = "dev"
+vpc_cidr              = "10.0.0.0/16"
+container_port        = 4000
+ghcr_owner            = "ola2524"
+ghcr_image            = "taskboard-backend"
+ghcr_image_tag        = "latest"
+database_url          = "postgresql://user:pass@host:5432/taskboard"
+cors_origin           = "*"
