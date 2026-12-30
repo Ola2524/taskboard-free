@@ -58,3 +58,15 @@ variable "desired_count" {
   type        = number
   default     = 1
 }
+
+variable "tf_state_bucket" {
+  description = "S3 bucket name for Terraform state"
+  type        = string
+  default     = ""
+}
+
+variable "tf_state_lock_table" {
+  description = "DynamoDB table name for Terraform state locking"
+  type        = string
+  default     = ""
+}
