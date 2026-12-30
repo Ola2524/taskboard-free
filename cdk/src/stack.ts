@@ -1,20 +1,81 @@
-import { Stack, StackProps, Environment, RemovalPolicy } from "aws-cdk-lib";
-import { Vpc, SubnetType, VpcProps } from "aws-cdk-lib/aws-ec2";
+import {
+  Stack,
+  StackProps,
+  Environment,
+  RemovalPolicy,
+  Duration,
+  Tags,
+} from "aws-cdk-lib";
+import {
+  Vpc,
+  SubnetType,
+  VpcProps,
+  SecurityGroup,
+  Peer,
+  Port,
+} from "aws-cdk-lib/aws-ec2";
 import { Repository, TagMutability } from "aws-cdk-lib/aws-ecr";
-import { Duration, Tags } from "aws-cdk-lib";
+import {
+  Role,
+  ServicePrincipal,
+  ManagedPolicy,
+  PolicyStatement,
+} from "aws-cdk-lib/aws-iam";
+import { Secret, ISecret } from "aws-cdk-lib/aws-secretsmanager";
+import {
+  Cluster,
+  FargateTaskDefinition,
+  FargateService,
+  ContainerImage,
+  LogDriver,
+  Protocol,
+  HealthCheck,
+  Secret as EcsSecret,
+} from "aws-cdk-lib/aws-ecs";
+import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
+import {
+  ApplicationLoadBalancer,
+  ApplicationTargetGroup,
+  ApplicationListener,
+  ListenerAction,
+  ApplicationProtocol,
+} from "aws-cdk-lib/aws-elasticloadbalancingv2";
 import { Construct } from "constructs";
 
 export class TaskboardStack extends Stack {
   public readonly vpc: Vpc;
   public readonly ecrRepo: Repository;
+  public readonly executionRole: Role;
+  public readonly databaseSecret: ISecret;
+  public readonly logGroup: LogGroup;
+  public readonly cluster: Cluster;
+  public readonly taskDef: FargateTaskDefinition;
+  public readonly albSecurityGroup: SecurityGroup;
+  public readonly taskSecurityGroup: SecurityGroup;
+  public readonly service: FargateService;
+  public readonly alb: ApplicationLoadBalancer;
+  public readonly targetGroup: ApplicationTargetGroup;
+  public readonly listener: ApplicationListener;
 
   constructor(
     scope: Construct,
     id: string,
-    props?: StackProps & { env?: string | Environment; vpcCidr?: string }
+    props?: StackProps & {
+      env?: string | Environment;
+      vpcCidr?: string;
+      imageTag?: string;
+      containerPort?: number;
+      imagePrefix?: string;
+    }
   ) {
     super(scope, id, props);
-    const { env = "dev", vpcCidr = "10.0.0.0/16" } = props ?? {};
+    const {
+      env = "dev",
+      vpcCidr = "10.0.0.0/16",
+      imageTag = "latest",
+      containerPort = 4000,
+      imagePrefix = "ghcr.io/taskboard",
+    } = props ?? {};
     // env may be a CDK Environment object (StackProps.env); only strings name the VPC
     const envName = typeof env === "string" ? env : "dev";
 
@@ -39,5 +100,133 @@ export class TaskboardStack extends Stack {
     });
     Tags.of(this.ecrRepo).add("Name", "taskboard-backend");
     this.ecrRepo.addLifecycleRule({ maxImageAge: Duration.days(30) });
+
+    this.executionRole = new Role(this, "ExecutionRole", {
+      assumedBy: new ServicePrincipal("ecs-tasks.amazonaws.com"),
+      managedPolicies: [
+        ManagedPolicy.fromAwsManagedPolicyName(
+          "service-role/AmazonECSTaskExecutionRolePolicy"
+        ),
+      ],
+    });
+
+    // Reference the pre-existing secret by name; the DATABASE_URL value must
+    // be stored in it manually (e.g. `aws secretsmanager put-secret-value
+    // --secret-id taskboard/database-url-<env> --secret-string "..."`).
+    // A generated random string would not be a valid connection string.
+    this.databaseSecret = Secret.fromSecretNameV2(
+      this,
+      "DatabaseSecret",
+      `taskboard/database-url-${envName}`
+    );
+    this.executionRole.addToPolicy(
+      new PolicyStatement({
+        actions: ["secretsmanager:GetSecretValue"],
+        resources: [this.databaseSecret.secretArn],
+      })
+    );
+
+    this.logGroup = new LogGroup(this, "BackendLogs", {
+      logGroupName: `/ecs/taskboard-backend-${envName}`,
+      retention: RetentionDays.ONE_MONTH,
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
+
+    this.cluster = new Cluster(this, "TaskboardCluster", {
+      clusterName: `taskboard-${envName}`,
+      containerInsights: true,
+      vpc: this.vpc,
+    });
+
+    this.taskDef = new FargateTaskDefinition(this, "BackendTaskDef", {
+      cpu: 256,
+      memoryLimitMiB: 512,
+      executionRole: this.executionRole,
+      family: `taskboard-backend-${envName}`,
+    });
+
+    const container = this.taskDef.addContainer("backend", {
+      image: ContainerImage.fromRegistry(
+        `${imagePrefix}/taskboard-backend:${imageTag}`
+      ),
+      portMappings: [{ containerPort, protocol: Protocol.TCP }],
+      environment: { PORT: String(containerPort), CORS_ORIGIN: "*" },
+      secrets: {
+        DATABASE_URL: EcsSecret.fromSecretsManager(this.databaseSecret),
+      },
+      logging: LogDriver.awsLogs({
+        streamPrefix: "taskboard-backend",
+        logGroup: this.logGroup,
+      }),
+      healthCheck: {
+        command: [
+          "CMD-SHELL",
+          `wget -qO- http://127.0.0.1:${containerPort}/health || exit 1`,
+        ],
+        interval: Duration.seconds(10),
+        timeout: Duration.seconds(3),
+        startPeriod: Duration.seconds(15),
+        retries: 5,
+      } as HealthCheck,
+    });
+    Tags.of(container).add("Name", "taskboard-backend");
+
+    this.albSecurityGroup = new SecurityGroup(this, "AlbSecurityGroup", {
+      vpc: this.vpc,
+      description: "ALB security group",
+      allowAllOutbound: true,
+    });
+    this.albSecurityGroup.addIngressRule(Peer.anyIpv4(), Port.tcp(80));
+
+    this.taskSecurityGroup = new SecurityGroup(this, "TaskSecurityGroup", {
+      vpc: this.vpc,
+      allowAllOutbound: true,
+    });
+    this.taskSecurityGroup.addIngressRule(
+      this.albSecurityGroup,
+      Port.tcp(containerPort)
+    );
+
+    this.service = new FargateService(this, "BackendService", {
+      cluster: this.cluster,
+      taskDefinition: this.taskDef,
+      desiredCount: 1,
+      serviceName: `taskboard-backend-${envName}`,
+      assignPublicIp: true,
+      securityGroups: [this.taskSecurityGroup],
+    });
+
+    this.alb = new ApplicationLoadBalancer(this, "TaskboardAlb", {
+      vpc: this.vpc,
+      internetFacing: true,
+      loadBalancerName: `taskboard-alb-${envName}`,
+      securityGroup: this.albSecurityGroup,
+    });
+
+    this.targetGroup = new ApplicationTargetGroup(this, "BackendTargets", {
+      vpc: this.vpc,
+      port: containerPort,
+      protocol: ApplicationProtocol.HTTP,
+      healthCheck: {
+        path: "/health",
+        port: String(containerPort),
+        healthyHttpCodes: "200",
+      },
+    });
+
+    this.listener = this.alb.addListener("HttpListener", {
+      port: 80,
+      open: true,
+      protocol: ApplicationProtocol.HTTP,
+      defaultAction: ListenerAction.forward([this.targetGroup]),
+    });
+
+    // Load balancer attachment on the service (aws-cdk-lib 2.280.1 has no
+    // unified `Service` base class and no `loadBalancers` prop on
+    // FargateServiceProps, so the attachment is set via the class setter).
+    this.service.loadBalancers = [
+      { targetGroupArn: this.targetGroup.targetGroupArn, containerName: "backend", containerPort },
+    ];
+    this.service.node.addDependency(this.listener);
   }
 }
