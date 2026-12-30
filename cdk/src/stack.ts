@@ -1,7 +1,6 @@
 import {
   Stack,
   StackProps,
-  Environment,
   RemovalPolicy,
   Duration,
   Tags,
@@ -61,24 +60,25 @@ export class TaskboardStack extends Stack {
   constructor(
     scope: Construct,
     id: string,
-    props?: StackProps & {
-      env?: string | Environment;
-      vpcCidr?: string;
-      imageTag?: string;
-      containerPort?: number;
-      imagePrefix?: string;
-    }
+    props?: StackProps,
   ) {
     super(scope, id, props);
-    const {
-      env = "dev",
-      vpcCidr = "10.0.0.0/16",
-      imageTag = "latest",
-      containerPort = 4000,
-      imagePrefix = "ghcr.io/taskboard",
-    } = props ?? {};
-    // env may be a CDK Environment object (StackProps.env); only strings name the VPC
-    const envName = typeof env === "string" ? env : "dev";
+    // Configuration comes from CDK node context (cdk.json context / -c flags),
+    // with the same defaults the constructor options previously had.
+    const env = this.node.tryGetContext("env") ?? "dev";
+    const vpcCidr = this.node.tryGetContext("vpcCidr") ?? "10.0.0.0/16";
+    const imageTag = this.node.tryGetContext("imageTag") ?? "latest";
+    const imagePrefix =
+      this.node.tryGetContext("imagePrefix") ?? "ghcr.io/taskboard";
+    const containerPort = Number(this.node.tryGetContext("containerPort") ?? 4000);
+    const databaseUrl =
+      this.node.tryGetContext("databaseUrl") ??
+      "postgresql://user:pass@host:5432/taskboard";
+    // vpcCidr and databaseUrl are declared per spec; the stack consumes the
+    // Secrets Manager secret and fixed /24 subnets, so they are unused here.
+    void vpcCidr;
+    void databaseUrl;
+    const envName = env;
 
     this.vpc = new Vpc(this, "TaskboardVpc", {
       maxAzs: 2,
