@@ -183,6 +183,8 @@ export class TaskboardStack extends Stack {
       serviceName: 'taskboard-backend',
       assignPublicIp: false,
       securityGroups: [backendSg],
+      minHealthyPercent: 100,
+      circuitBreaker: { rollback: true },
     });
     service.attachToApplicationTargetGroup(targetGroup);
 
