@@ -1,3 +1,5 @@
+[![CI](https://github.com/Ola2524/taskboard-free/actions/workflows/ci.yml/badge.svg)](https://github.com/Ola2524/taskboard-free/actions/workflows/ci.yml)
+
 # Taskboard
 
 A small task list app: a REST API and a single-page frontend.
