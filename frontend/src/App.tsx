@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { createTask, listTasks, setDone, type Task } from "./api";
+import { createTask, listTasks, setDone, setPriority as setPriorityApi, type Task } from "./api";
 
 export function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -19,6 +19,15 @@ export function App() {
       setTasks((prev) => [task, ...prev]);
       setTitle("");
       setPriority("medium");
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  async function changePriority(task: Task, value: string) {
+    try {
+      const updated = await setPriorityApi(task.id, value);
+      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
     } catch (err) {
       setError((err as Error).message);
     }
