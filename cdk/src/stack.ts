@@ -20,6 +20,7 @@ import {
   ServicePrincipal,
   ManagedPolicy,
   PolicyStatement,
+  Effect,
 } from "aws-cdk-lib/aws-iam";
 import { Secret, ISecret } from "aws-cdk-lib/aws-secretsmanager";
 import {
@@ -51,7 +52,7 @@ export class TaskboardStack extends Stack {
   public readonly cluster: Cluster;
   public readonly taskDef: FargateTaskDefinition;
   public readonly albSecurityGroup: SecurityGroup;
-  public readonly taskSecurityGroup: SecurityGroup;
+  public readonly ecsTaskSecurityGroup: SecurityGroup;
   public readonly service: FargateService;
   public readonly alb: ApplicationLoadBalancer;
   public readonly targetGroup: ApplicationTargetGroup;
@@ -101,26 +102,38 @@ export class TaskboardStack extends Stack {
     Tags.of(this.ecrRepo).add("Name", "taskboard-backend");
     this.ecrRepo.addLifecycleRule({ maxImageAge: Duration.days(30) });
 
-    this.executionRole = new Role(this, "ExecutionRole", {
+    this.executionRole = new Role(this, "EcsTaskExecutionRole", {
       assumedBy: new ServicePrincipal("ecs-tasks.amazonaws.com"),
-      managedPolicies: [
-        ManagedPolicy.fromAwsManagedPolicyName(
-          "service-role/AmazonECSTaskExecutionRolePolicy"
-        ),
-      ],
+      roleName: `taskboard-ecs-task-execution-${envName}`,
+      description: "ECS task execution role for taskboard backend",
     });
+    this.executionRole.addManagedPolicy(
+      ManagedPolicy.fromAwsManagedPolicyName(
+        "service-role/AmazonECSTaskExecutionRolePolicy"
+      )
+    );
+    this.executionRole.addToPrincipalPolicy(
+      new PolicyStatement({
+        effect: Effect.ALLOW,
+        actions: [
+          "ecr:GetAuthorizationToken",
+          "ecr:BatchGetImage",
+          "ecr:GetDownloadUrlForLayer",
+        ],
+        resources: ["*"],
+      })
+    );
 
-    // Reference the pre-existing secret by name; the DATABASE_URL value must
-    // be stored in it manually (e.g. `aws secretsmanager put-secret-value
-    // --secret-id taskboard/database-url-<env> --secret-string "..."`).
-    // A generated random string would not be a valid connection string.
+    // Reference an EXISTING secret — no literal value in the template.
     this.databaseSecret = Secret.fromSecretNameV2(
       this,
-      "DatabaseSecret",
-      `taskboard/database-url-${envName}`
+      "DatabaseUrlSecret",
+      `taskboard/${envName}/database-url`
     );
-    this.executionRole.addToPolicy(
+    Tags.of(this.databaseSecret).add("Name", `taskboard-database-url-${envName}`);
+    this.executionRole.addToPrincipalPolicy(
       new PolicyStatement({
+        effect: Effect.ALLOW,
         actions: ["secretsmanager:GetSecretValue"],
         resources: [this.databaseSecret.secretArn],
       })
@@ -173,18 +186,23 @@ export class TaskboardStack extends Stack {
 
     this.albSecurityGroup = new SecurityGroup(this, "AlbSecurityGroup", {
       vpc: this.vpc,
-      description: "ALB security group",
       allowAllOutbound: true,
+      securityGroupName: `taskboard-alb-${envName}`,
+      description: "Allow inbound HTTP/HTTPS to ALB",
     });
-    this.albSecurityGroup.addIngressRule(Peer.anyIpv4(), Port.tcp(80));
+    this.albSecurityGroup.addIngressRule(Peer.anyIpv4(), Port.tcp(80), "HTTP from anywhere");
+    this.albSecurityGroup.addIngressRule(Peer.anyIpv4(), Port.tcp(443), "HTTPS from anywhere");
 
-    this.taskSecurityGroup = new SecurityGroup(this, "TaskSecurityGroup", {
+    this.ecsTaskSecurityGroup = new SecurityGroup(this, "EcsTaskSecurityGroup", {
       vpc: this.vpc,
       allowAllOutbound: true,
+      securityGroupName: `taskboard-ecs-task-${envName}`,
+      description: "Allow inbound from ALB to ECS tasks",
     });
-    this.taskSecurityGroup.addIngressRule(
+    this.ecsTaskSecurityGroup.addIngressRule(
       this.albSecurityGroup,
-      Port.tcp(containerPort)
+      Port.tcp(containerPort),
+      "Backend port from ALB"
     );
 
     this.service = new FargateService(this, "BackendService", {
@@ -193,7 +211,7 @@ export class TaskboardStack extends Stack {
       desiredCount: 1,
       serviceName: `taskboard-backend-${envName}`,
       assignPublicIp: true,
-      securityGroups: [this.taskSecurityGroup],
+      securityGroups: [this.ecsTaskSecurityGroup],
     });
 
     this.alb = new ApplicationLoadBalancer(this, "TaskboardAlb", {
