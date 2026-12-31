@@ -89,6 +89,6 @@ jobs:
           kubectl get pods -n taskboard
           kubectl get endpoints -n taskboard
           kubectl run smoke-test --image=curlimages/curl:8.11.1 --restart=Never \
-            -n taskboard --command -- sh -c 'for i in $(seq 1 60); do curl -sf --max-time 5 http://backend.taskboard.svc.cluster.local/health && exit 0; echo retry $i; sleep 2; done; exit 1'
+            -n taskboard --command -- sh -c 'for i in $(seq 1 60); do curl -sf --max-time 5 http://backend.taskboard.svc.cluster.local:4000/health && exit 0; echo retry $i; sleep 2; done; exit 1'
           kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/smoke-test -n taskboard --timeout=600s
           kubectl logs smoke-test -n taskboard

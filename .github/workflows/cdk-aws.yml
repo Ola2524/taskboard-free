@@ -27,7 +27,7 @@ jobs:
       CDK_CONTEXT_ENV: dev
       CDK_CONTEXT_VPC_CIDR: 10.0.0.0/16
       CDK_CONTEXT_IMAGE_TAG: latest
-      CDK_CONTEXT_IMAGE_PREFIX: ghcr.io/${GITHUB_REPOSITORY_OWNER,,}
+      CDK_CONTEXT_IMAGE_PREFIX: ghcr.io/${GITHUB_REPOSITORY,,}
       CDK_CONTEXT_DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - name: Checkout
