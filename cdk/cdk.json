@@ -1,0 +1,7 @@
+{
+  "app": "npx tsx src/main.ts",
+  "context": {
+    "@aws-cdk/core:bootstrapQualifier": "taskboard"
+  },
+  "output": "cdk.out"
+}

@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  # Note: k8s/base already includes namespace.yaml (Namespace taskboard),
+  # so it is not re-listed here — a duplicate would fail kustomize with
+  # "may not add resource with an already registered id".
+
+# Single place image tags are set for the dev overlay.
+# The tag below is a PLACEHOLDER: CI (the kind-test workflow) overrides it
+# with the real commit sha via:
+#   kustomize edit set image \
+#     ghcr.io/taskboard-backend=ghcr.io/<owner>/taskboard-backend:<sha> \
+#     ghcr.io/taskboard-frontend=ghcr.io/<owner>/taskboard-frontend:<sha>
+# before applying. Never commit a real sha or 'latest' here.
+images:
+  - name: ghcr.io/taskboard-backend
+    newTag: "0000000000000000000000000000000000000000"
+  - name: ghcr.io/taskboard-frontend
+    newTag: "0000000000000000000000000000000000000000"
+
+replicas:
+  - name: backend
+    count: 1
+  - name: frontend
+    count: 1

@@ -7,3 +7,10 @@ ul { list-style: none; padding: 0; }
 li { background: #fff; border-radius: 6px; padding: 10px; margin-bottom: 6px; }
 li.done label { text-decoration: line-through; color: #8a91a0; }
 .error { color: #b42318; }
+.priority-select { padding: 8px; border: 1px solid #c9ced8; border-radius: 6px; background: #fff; color: #1d2330; }
+.priority-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.priority-low { background: #e5f0e5; color: #2f6b3a; }
+.priority-medium { background: #e8edfb; color: #2f5bd3; }
+.priority-high { background: #fbe8e6; color: #b42318; }
+select { padding: 8px; border: 1px solid #c9ced8; border-radius: 6px; background: #fff; }
+li select { margin-left: 8px; font-size: 0.85rem; }
