@@ -26,6 +26,11 @@ spec:
         - name: backend
           image: ghcr.io/taskboard-backend
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
           ports:
             - containerPort: 4000
           command:

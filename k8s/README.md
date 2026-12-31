@@ -51,4 +51,4 @@ kubectl apply -k k8s/overlays/dev
 
 ## CI (kind)
 
-The GitHub Actions workflow `.github/workflows/kind.yml` builds the backend and frontend images locally, loads them into a kind cluster, and applies the dev overlay (`kubectl apply -k k8s/overlays/dev`) to run the full stack in-cluster.
+The GitHub Actions workflow `.github/workflows/kind-test.yml` builds the backend and frontend images locally, loads them into a kind cluster, and applies the dev overlay (`kubectl apply -k k8s/overlays/dev`) to run the full stack in-cluster.
